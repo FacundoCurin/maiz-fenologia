@@ -197,7 +197,7 @@
           <div class="field"><label for="p5base0" data-i18n="form.p5base0">°Cd R1→R6 (base 0)</label><input type="number" id="p5base0" value="1300" step="25"></div>
           <div class="field"><label for="kmpm" data-i18n="form.kmpm">Humedad a MF (%)</label><input type="number" id="kmpm" value="35" step="0.5"></div>
           <div class="field"><label for="target" data-i18n="form.target">Humedad cosecha (%)</label><input type="number" id="target" value="14.5" step="0.5"></div>
-          <div class="field"><label for="kmethod" data-i18n="form.kmethod">Coef. secado k</label><select id="kmethod"><option value="kpre" selected data-i18n="form.kmethod.kpre">kpre — clima del llenado (Chazarreta)</option><option value="const" data-i18n="form.kmethod.const">constante 0,062</option><option value="manual" data-i18n="form.kmethod.manual">manual (calibrar)</option></select></div>
+          <div class="field"><label for="kmethod" data-i18n="form.kmethod">Coef. secado k</label><select id="kmethod"><option value="kpre" selected data-i18n="form.kmethod.kpre">kpre — clima del llenado (Chazarreta)</option><option value="kpost" data-i18n="form.kmethod.kpost">kpost — clima post-R6 (Chazarreta)</option><option value="const" data-i18n="form.kmethod.const">constante 0,062</option><option value="manual" data-i18n="form.kmethod.manual">manual (calibrar)</option></select></div>
           <div class="field" id="kmanfield" hidden><label for="kman" data-i18n="form.kman">k manual</label><input type="number" id="kman" value="0.045" step="0.005" min="0.005" max="0.12"></div>
         </div>
       </details>
@@ -252,7 +252,7 @@
 
         <div class="card chart" style="margin-bottom:20px">
           <h3 data-i18n="chart.dry.h3">Secado del grano (humedad %)</h3>
-          <p class="cap" data-i18n="chart.dry.cap">Desde madurez fisiológica (~humedad a MF) hasta la humedad objetivo de cosecha, con el modelo de dry-down de Chazarreta (2023). Sólido = observado, cortado = estimado; la línea punteada tenue es la humedad de equilibrio (Me).</p>
+          <p class="cap" data-i18n="chart.dry.cap">Desde madurez fisiológica (~humedad a MF) hasta la humedad objetivo de cosecha, con el modelo de dry-down de Chazarreta et al. (2023, <i>Agric. For. Meteorol.</i> 334:109427). Sólido = observado, cortado = estimado; la línea punteada tenue es la humedad de equilibrio (Me).</p>
           <div id="chart_dry"></div>
           <div class="legend">
             <span><span class="swatch" style="background:var(--danger)"></span><span data-i18n="chart.dry.l1">Humedad del grano</span></span>
@@ -307,7 +307,7 @@
             <li data-i18n-html="assume.5"><b>Pronóstico estacional (CFSv2):</b> pronóstico de Open-Meteo (modelo NOAA CFSv2, ~6 meses, 50 miembros). La dispersión del ensamble es el rango; la radiación se toma de la climatología (CFSv2 no la entrega).</li>
             <li data-i18n-html="assume.6"><b>Análogo ENSO:</b> para los días futuros promedia solo los años históricos de la fase elegida (Niño/Niña/Neutral), clasificados por el ONI NDJ (NOAA CPC, umbral ±0,5 °C; tabla embebida, no en vivo). Cada año análogo da un punto del rango, y la línea cortada del gráfico de temperatura es el promedio de la fase.</li>
             <li data-i18n-html="assume.7"><b>Llenado R1→R6:</b> tiempo térmico con <b>base 0 °C</b> desde floración hasta madurez fisiológica (°Cd calibrable). Resume T, radiación y VPD del período de llenado.</li>
-            <li data-i18n-html="assume.8"><b>Secado post-madurez:</b> modelo de <b>Chazarreta et al. (2023)</b>: la humedad del grano decae hacia la humedad de equilibrio Me (Henderson) con el coeficiente kpre (función de radiación y VPD del llenado); la cosecha es a la humedad objetivo. No considera rasgos del híbrido (pericarpio, chalas, etc.). El k se <b>acota al rango calibrado</b> por el paper (0,013–0,067) para no extrapolar.</li>
+            <li data-i18n-html="assume.8"><b>Secado post-madurez:</b> modelo de <b>Chazarreta et al. (2023, <i>Agric. For. Meteorol.</i> 334:109427)</b>: la humedad del grano decae hacia la humedad de equilibrio Me (Henderson–Thompson) con un coeficiente k. Dos opciones: <b>kpre</b> = 0,0116 + 0,000349·SR<sub>pre</sub> + 0,00215·VPD<sub>pre</sub> (clima del llenado R1→R6; R²=0,58) o <b>kpost</b> = −0,0129 + 0,00351·SR<sub>post</sub> − 0,00520·VPD<sub>post</sub> (clima de los primeros 30 días post-R6; R²=0,57). El k se <b>acota al rango observado</b> por el paper (0,005–0,040; n=48) para no extrapolar.</li>
             <li data-i18n-html="assume.9"><b>El secado puede dar más rápido que en el campo:</b> la humedad relativa de NASA POWER es de la celda regional (~0,5°) y suele ser <b>más seca que un lote de maíz regado</b>, lo que sube el VPD y acelera el secado respecto a lo observado a campo. Conviene <b>calibrar k</b> con tu experiencia local (o usar el k constante).</li>
             <li data-i18n-html="assume.10"><b>No</b> incluye estrés hídrico ni de nitrógeno, que en condiciones reales pueden adelantar o atrasar el desarrollo.</li>
             <li data-i18n-html="assume.11"><b>Heladas:</b> frecuencia empírica sobre todos los años descargados de NASA POWER (tmín abrigo a 2 m). Se evalúan dos ventanas respecto al calendario de la campaña en curso: <b>siembra → siembra +45 d</b> (helada tardía, cultivo joven) y <b>floración → cosecha</b> (helada temprana, llenado y secado). Umbrales: ≤3 °C (meteorológica; el follaje suele estar 2–3 °C más frío que el abrigo) y ≤0 °C (ya con daño agronómico claro). La <b>tmín de NASA POWER es de celda regional</b> (~0,5°) y suaviza mínimos locales: en bajos y vías de aire frío la probabilidad real puede ser mayor.</li>
@@ -348,7 +348,7 @@ const I18N = {
     "form.vtr1":"VT→R1 (°Cd)",
     "form.nyears":"Años climatología","form.p5base0":"°Cd R1→R6 (base 0)","form.kmpm":"Humedad a MF (%)","form.target":"Humedad cosecha (%)",
     "form.kmethod":"Coef. secado k",
-    "form.kmethod.kpre":"kpre — clima del llenado (Chazarreta)","form.kmethod.const":"constante 0,062","form.kmethod.manual":"manual (calibrar)",
+    "form.kmethod.kpre":"kpre — clima del llenado (Chazarreta)","form.kmethod.kpost":"kpost — clima post-R6 (Chazarreta)","form.kmethod.const":"constante 0,062","form.kmethod.manual":"manual (calibrar)",
     "form.kman":"k manual","form.calc":"Calcular",
     "status.initial":"Ingresá el sitio y la fecha de siembra, y presioná <b>Calcular</b>. La app descarga ~20 años de datos diarios de NASA POWER para ese punto.",
     "status.calc":"Calculando…",
@@ -376,7 +376,7 @@ const I18N = {
     "ens.label":"ensamble","ens.analogs":"análogos","fr.n":"n={n} años","fr.r0":"{p} con ≤0 °C · {date}","fr.r0n":"{p} con ≤0 °C · n={n} años","fr.no_mf":"fin de llenado fuera del horizonte",
     "fillcond":"Llenado: T media <b>{T} °C</b> · Rad <b>{R} MJ/m²</b> · VPD <b>{V} kPa</b>. Coef. de secado k = <b>{k}</b> ({km}).",
     "fillcond.no":"El ciclo no alcanzó madurez fisiológica dentro del horizonte (revisá °Cd R1→R6 o parámetros).",
-    "km.const":"constante 0,062","km.manual":"manual, calibrado por vos","km.kpre":"kpre: estimado con el clima del llenado, Chazarreta",
+    "km.const":"constante 0,062","km.manual":"manual, calibrado por vos","km.kpre":"kpre: estimado con el clima del llenado, Chazarreta","km.kpost":"kpost: estimado con el clima post-R6, Chazarreta",
     "frost.note":"Curva: proporción de años con tmín ≤ umbral para cada día del año (media móvil 15 d). La tmín de NASA POWER es de celda regional (~0,5°) y suele ser <b>más suave que en bajos o vías de aire frío</b>: la probabilidad real puede ser mayor. Hitos de esta campaña: siembra {sow}{emerg} · flor. {flo}{mf}{harv}.",
     "frost.note.emerg":" · emerg. {d}","frost.note.mf":" · MF {d}","frost.note.harv":" · cosecha {d}",
     "mark.sow":"siembra","mark.emerg":"Emerg.","mark.ip":"IP","mark.vt":"VT","mark.flo":"Flor.","mark.mf":"MF","mark.harv":"cosecha",
@@ -387,7 +387,7 @@ const I18N = {
     "chart.camp.cap":"Tmáx y tmín que usa el modelo: línea sólida donde hay dato real de este año, cortada donde se estima el futuro. El divisor marca el traspaso.",
     "chart.camp.l1":"Tmáx","chart.camp.l2":"Tmín","chart.camp.l3":"Sólido = observado · cortado = estimación",
     "chart.dry.h3":"Secado del grano (humedad %)",
-    "chart.dry.cap":"Desde madurez fisiológica (~humedad a MF) hasta la humedad objetivo de cosecha, con el modelo de dry-down de Chazarreta (2023). Sólido = observado, cortado = estimado; la línea punteada tenue es la humedad de equilibrio (Me).",
+    "chart.dry.cap":"Desde madurez fisiológica (~humedad a MF) hasta la humedad objetivo de cosecha, con el modelo de dry-down de Chazarreta et al. (2023, <i>Agric. For. Meteorol.</i> 334:109427). Sólido = observado, cortado = estimado; la línea punteada tenue es la humedad de equilibrio (Me).",
     "chart.dry.l1":"Humedad del grano","chart.dry.l2":"Objetivo de cosecha","chart.dry.l3":"Me (equilibrio)",
     "chart.dist.h3":"Variabilidad interanual",
     "chart.dist.cap":"Fecha de floración simulada con el clima real de cada año (misma fecha de siembra). Cada punto es un año.",
@@ -412,7 +412,7 @@ const I18N = {
     "assume.5":"<b>Pronóstico estacional (CFSv2):</b> pronóstico de Open-Meteo (modelo NOAA CFSv2, ~6 meses, 50 miembros). La dispersión del ensamble es el rango; la radiación se toma de la climatología (CFSv2 no la entrega).",
     "assume.6":"<b>Análogo ENSO:</b> para los días futuros promedia solo los años históricos de la fase elegida (Niño/Niña/Neutral), clasificados por el ONI NDJ (NOAA CPC, umbral ±0,5 °C; tabla embebida, no en vivo). Cada año análogo da un punto del rango, y la línea cortada del gráfico de temperatura es el promedio de la fase.",
     "assume.7":"<b>Llenado R1→R6:</b> tiempo térmico con <b>base 0 °C</b> desde floración hasta madurez fisiológica (°Cd calibrable). Resume T, radiación y VPD del período de llenado.",
-    "assume.8":"<b>Secado post-madurez:</b> modelo de <b>Chazarreta et al. (2023)</b>: la humedad del grano decae hacia la humedad de equilibrio Me (Henderson) con el coeficiente kpre (función de radiación y VPD del llenado); la cosecha es a la humedad objetivo. No considera rasgos del híbrido (pericarpio, chalas, etc.). El k se <b>acota al rango calibrado</b> por el paper (0,013–0,067) para no extrapolar.",
+    "assume.8":"<b>Secado post-madurez:</b> modelo de <b>Chazarreta et al. (2023, <i>Agric. For. Meteorol.</i> 334:109427)</b>: la humedad del grano decae hacia la humedad de equilibrio Me (Henderson–Thompson) con un coeficiente k. Dos opciones: <b>kpre</b> = 0,0116 + 0,000349·SR<sub>pre</sub> + 0,00215·VPD<sub>pre</sub> (clima del llenado R1→R6; R²=0,58) o <b>kpost</b> = −0,0129 + 0,00351·SR<sub>post</sub> − 0,00520·VPD<sub>post</sub> (clima de los primeros 30 días post-R6; R²=0,57). No considera rasgos del híbrido (pericarpio, chalas, etc.). El k se <b>acota al rango observado</b> por el paper (0,005–0,040; n=48 combos híbrido×sitio-año) para no extrapolar.",
     "assume.9":"<b>El secado puede dar más rápido que en el campo:</b> la humedad relativa de NASA POWER es de la celda regional (~0,5°) y suele ser <b>más seca que un lote de maíz regado</b>, lo que sube el VPD y acelera el secado respecto a lo observado a campo. Conviene <b>calibrar k</b> con tu experiencia local (o usar el k constante).",
     "assume.10":"<b>No</b> incluye estrés hídrico ni de nitrógeno, que en condiciones reales pueden adelantar o atrasar el desarrollo.",
     "assume.11":"<b>Heladas:</b> frecuencia empírica sobre todos los años descargados de NASA POWER (tmín abrigo a 2 m). Se evalúan dos ventanas respecto al calendario de la campaña en curso: <b>siembra → siembra +45 d</b> (helada tardía, cultivo joven) y <b>floración → cosecha</b> (helada temprana, llenado y secado). Umbrales: ≤3 °C (meteorológica; el follaje suele estar 2–3 °C más frío que el abrigo) y ≤0 °C (ya con daño agronómico claro). La <b>tmín de NASA POWER es de celda regional</b> (~0,5°) y suaviza mínimos locales: en bajos y vías de aire frío la probabilidad real puede ser mayor.",
@@ -449,7 +449,7 @@ const I18N = {
     "form.vtr1":"VT→R1 (°Cd)",
     "form.nyears":"Climatology years","form.p5base0":"°Cd R1→R6 (base 0)","form.kmpm":"Grain moisture at PM (%)","form.target":"Harvest moisture (%)",
     "form.kmethod":"Drying coef. k",
-    "form.kmethod.kpre":"kpre — grain-fill climate (Chazarreta)","form.kmethod.const":"constant 0.062","form.kmethod.manual":"manual (calibrate)",
+    "form.kmethod.kpre":"kpre — grain-fill climate (Chazarreta)","form.kmethod.kpost":"kpost — post-R6 climate (Chazarreta)","form.kmethod.const":"constant 0.062","form.kmethod.manual":"manual (calibrate)",
     "form.kman":"manual k","form.calc":"Run",
     "status.initial":"Enter the site and planting date, then press <b>Run</b>. The app downloads ~20 years of daily NASA POWER data for that point.",
     "status.calc":"Running…",
@@ -477,7 +477,7 @@ const I18N = {
     "ens.label":"ensemble","ens.analogs":"analogs","fr.n":"n={n} years","fr.r0":"{p} with ≤0 °C · {date}","fr.r0n":"{p} with ≤0 °C · n={n} years","fr.no_mf":"end of grain fill out of horizon",
     "fillcond":"Grain fill: mean T <b>{T} °C</b> · Rad <b>{R} MJ/m²</b> · VPD <b>{V} kPa</b>. Drying coef. k = <b>{k}</b> ({km}).",
     "fillcond.no":"The cycle did not reach physiological maturity within the horizon (check °Cd R1→R6 or parameters).",
-    "km.const":"constant 0.062","km.manual":"manual, your calibration","km.kpre":"kpre: estimated from grain-fill climate, Chazarreta",
+    "km.const":"constant 0.062","km.manual":"manual, your calibration","km.kpre":"kpre: estimated from grain-fill climate, Chazarreta","km.kpost":"kpost: estimated from post-R6 climate, Chazarreta",
     "frost.note":"Curve: share of years with tmin ≤ threshold for each day of the year (15-day moving average). NASA POWER tmin is a regional-cell value (~0.5°) and tends to be <b>milder than in low spots or cold-air drainage areas</b>: actual risk may be higher. Milestones this season: sowing {sow}{emerg} · silking {flo}{mf}{harv}.",
     "frost.note.emerg":" · emerg. {d}","frost.note.mf":" · PM {d}","frost.note.harv":" · harvest {d}",
     "mark.sow":"sow","mark.emerg":"emerg.","mark.ip":"TI","mark.vt":"VT","mark.flo":"R1","mark.mf":"PM","mark.harv":"harvest",
@@ -488,7 +488,7 @@ const I18N = {
     "chart.camp.cap":"Tmax and tmin used by the model: solid line where there is this year's observed data, dashed where the future is estimated. The divider marks the transition.",
     "chart.camp.l1":"Tmax","chart.camp.l2":"Tmin","chart.camp.l3":"Solid = observed · dashed = estimated",
     "chart.dry.h3":"Grain dry-down (moisture %)",
-    "chart.dry.cap":"From physiological maturity (~moisture at PM) to the target harvest moisture, using the Chazarreta et al. (2023) dry-down model. Solid = observed, dashed = estimated; the faint dotted line is the equilibrium moisture (Me).",
+    "chart.dry.cap":"From physiological maturity (~moisture at PM) to the target harvest moisture, using the Chazarreta et al. (2023, <i>Agric. For. Meteorol.</i> 334:109427) dry-down model. Solid = observed, dashed = estimated; the faint dotted line is the equilibrium moisture (Me).",
     "chart.dry.l1":"Grain moisture","chart.dry.l2":"Harvest target","chart.dry.l3":"Me (equilibrium)",
     "chart.dist.h3":"Inter-annual variability",
     "chart.dist.cap":"Silking date simulated with each year's actual weather (same planting date). Each point is one year.",
@@ -513,7 +513,7 @@ const I18N = {
     "assume.5":"<b>Seasonal forecast (CFSv2):</b> Open-Meteo forecast (NOAA CFSv2 model, ~6 months, 50 members). Ensemble spread is the range; radiation is taken from the climatology (CFSv2 does not provide it).",
     "assume.6":"<b>ENSO analog:</b> for future days, averages only the historical years of the chosen phase (Niño/Niña/Neutral), classified by the NDJ ONI (NOAA CPC, ±0.5 °C threshold; embedded table, not live). Each analog year is one point of the range, and the dashed line in the temperature chart is the phase average.",
     "assume.7":"<b>Grain fill R1→R6:</b> thermal time with <b>base 0 °C</b> from silking to physiological maturity (calibrable °Cd). Summarizes T, radiation and VPD during grain fill.",
-    "assume.8":"<b>Post-maturity dry-down:</b> <b>Chazarreta et al. (2023)</b> model: grain moisture decays toward the equilibrium moisture Me (Henderson) with the kpre coefficient (function of grain-fill radiation and VPD); harvest is at the target moisture. Does not consider hybrid traits (pericarp, husks, etc.). k is <b>bounded to the paper's calibrated range</b> (0.013–0.067) to avoid extrapolation.",
+    "assume.8":"<b>Post-maturity dry-down:</b> <b>Chazarreta et al. (2023, <i>Agric. For. Meteorol.</i> 334:109427)</b> model: grain moisture decays toward the equilibrium moisture Me (Henderson–Thompson) with a coefficient k. Two options: <b>kpre</b> = 0.0116 + 0.000349·SR<sub>pre</sub> + 0.00215·VPD<sub>pre</sub> (grain-fill climate R1→R6; R²=0.58) or <b>kpost</b> = −0.0129 + 0.00351·SR<sub>post</sub> − 0.00520·VPD<sub>post</sub> (climate of the first 30 days after R6; R²=0.57). Does not consider hybrid traits (pericarp, husks, etc.). k is <b>bounded to the paper's observed range</b> (0.005–0.040; n=48 hybrid × site-year combinations).",
     "assume.9":"<b>Dry-down may run faster than in the field:</b> NASA POWER relative humidity is a regional-cell value (~0.5°) and tends to be <b>drier than an irrigated corn field</b>, which raises VPD and speeds dry-down relative to field observations. Better to <b>calibrate k</b> with your local experience (or use constant k).",
     "assume.10":"<b>Does not</b> include water or nitrogen stress, which under real conditions can advance or delay development.",
     "assume.11":"<b>Frost:</b> empirical frequency over all downloaded NASA POWER years (screen-height tmin at 2 m). Two windows are evaluated against the current-season calendar: <b>sowing → sowing +45 d</b> (late frost, young crop) and <b>silking → harvest</b> (early frost, grain fill and dry-down). Thresholds: ≤3 °C (meteorological; the canopy is usually 2–3 °C colder than the screen) and ≤0 °C (clear agronomic damage). NASA POWER's <b>tmin is a regional-cell value</b> (~0.5°) and smooths local minima: in low spots and cold-air drainage areas actual risk may be higher.",
@@ -913,12 +913,18 @@ function fillingDrydown(ser, floD, warm, pr){
   for(let i=floD;i<=pmIdx;i++){const w=ser[i];const tm=(w.tmax+warm+w.tmin+warm)/2;
     sT+=tm;sSR+=w.srad;sVPD+=vpdOf(tm,w.rh);cnt++;}
   const fillT=sT/cnt, fillSR=sSR/cnt, fillVPD=sVPD/cnt, fillDays=pmIdx-floD;
-  // coeficiente de secado k
-  let k = pr.kmethod==='const' ? 0.062
+  // Clima POST-MF (para kpost): promedio de los primeros 30 días post-R6 disponibles en la serie
+  let pSR=0,pVPD=0,pcnt=0;
+  for(let i=pmIdx+1;i<Math.min(n,pmIdx+31);i++){const w=ser[i];const tm=(w.tmax+warm+w.tmin+warm)/2;
+    pSR+=w.srad;pVPD+=vpdOf(tm,w.rh);pcnt++;}
+  const postSR=pcnt?pSR/pcnt:fillSR, postVPD=pcnt?pVPD/pcnt:fillVPD;
+  // coeficiente de secado k (Chazarreta et al. 2023, Agric. Forest Meteorol. 334:109427)
+  let k = pr.kmethod==='const'  ? 0.062                                         // Martínez-Feria et al. 2019
         : pr.kmethod==='manual' ? pr.kman
-        : (-0.03806 + 0.002838*fillSR + 0.023579*fillVPD);   // kpre
+        : pr.kmethod==='kpost'  ? (-0.01292 + 0.003514*postSR - 0.005203*postVPD) // kpost (clima post-R6)
+        :                          ( 0.01160 + 0.000349*fillSR + 0.002154*fillVPD); // kpre (clima del llenado)
   if(pr.kmethod==='manual') k=Math.max(k,0.002);             // manual: lo que vos pongas (sin acotar al paper)
-  else k=Math.min(Math.max(k,0.013),0.067);                 // kpre/const: acotado al rango calibrado de Chazarreta
+  else k=Math.min(Math.max(k,0.005),0.040);                  // kpre/kpost/const: acotado al rango observado por el paper (n=48)
   // secado diario desde madurez fisiológica
   const kmTrace=[{i:pmIdx,x:0,km:pr.kmpm,me:null,observed:ser[pmIdx].observed}];
   let KM=pr.kmpm; const meH=[]; let harvestIdx=null;
@@ -1253,7 +1259,7 @@ $("form").addEventListener("submit",async(ev)=>{
         $("k_harv").textContent=tt("u.not_reached"); $("k_harv_r").textContent=tt("kpi.harv_oor",{t:p.target});
         $("k_dry").textContent="–"; $("k_dry_r").textContent="";
       }
-      const kmLabel = p.kmethod==='const'?tt("km.const"):p.kmethod==='manual'?tt("km.manual"):tt("km.kpre");
+      const kmLabel = p.kmethod==='const'?tt("km.const"):p.kmethod==='manual'?tt("km.manual"):p.kmethod==='kpost'?tt("km.kpost"):tt("km.kpre");
       $("fill_cond").innerHTML=tt("fillcond",{T:fd.fillT.toFixed(1),R:fd.fillSR.toFixed(1),V:fd.fillVPD.toFixed(2),k:fd.k.toFixed(4),km:kmLabel});
     } else {
       ["k_pm","k_harv","k_fill","k_dry"].forEach(id=>$(id).textContent="–");
