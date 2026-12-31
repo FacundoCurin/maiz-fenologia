@@ -192,6 +192,7 @@
           <div class="field"><label for="topt" data-i18n="form.topt">Topt (°C)</label><input type="number" id="topt" value="34" step="0.5"></div>
           <div class="field"><label for="djti" data-i18n="form.djti">DJTI (días)</label><input type="number" id="djti" value="4" step="0.5"></div>
           <div class="field"><label for="pemrg" data-i18n="form.pemrg">Siembra→emerg. (°Cd)</label><input type="number" id="pemrg" value="100" step="5"></div>
+          <div class="field"><label for="vtr1" data-i18n="form.vtr1">VT→R1 (°Cd)</label><input type="number" id="vtr1" value="75" step="5" min="0" max="200"></div>
           <div class="field"><label for="nyears" data-i18n="form.nyears">Años climatología</label><input type="number" id="nyears" value="20" step="1" min="5" max="40"></div>
           <div class="field"><label for="p5base0" data-i18n="form.p5base0">°Cd R1→R6 (base 0)</label><input type="number" id="p5base0" value="1300" step="25"></div>
           <div class="field"><label for="kmpm" data-i18n="form.kmpm">Humedad a MF (%)</label><input type="number" id="kmpm" value="35" step="0.5"></div>
@@ -233,7 +234,8 @@
             <span><span class="swatch" style="background:var(--crop)"></span><span data-i18n="chart.leaf.l1">Nº de hojas (puntas)</span></span>
             <span><span class="swatch" style="background:var(--soil)"></span><span data-i18n="chart.leaf.l2">Emergencia</span></span>
             <span><span class="swatch" style="background:var(--maize)"></span><span data-i18n="chart.leaf.l3">Iniciación de panoja</span></span>
-            <span><span class="swatch" style="background:var(--danger)"></span><span data-i18n="chart.leaf.l4">Floración</span></span>
+            <span><span class="swatch" style="background:var(--cool)"></span><span data-i18n="chart.leaf.l5">VT (fin crec. foliar)</span></span>
+            <span><span class="swatch" style="background:var(--danger)"></span><span data-i18n="chart.leaf.l4">Floración (R1)</span></span>
           </div>
         </div>
 
@@ -343,6 +345,7 @@ const I18N = {
     "form.params":"Parámetros del modelo",
     "form.p1":"P1 (°Cd juvenil)","form.phint":"PHINT (°Cd/hoja)","form.p2":"P2 (días/h)","form.p2o":"P2O (h)",
     "form.tbase":"Tbase (°C)","form.topt":"Topt (°C)","form.djti":"DJTI (días)","form.pemrg":"Siembra→emerg. (°Cd)",
+    "form.vtr1":"VT→R1 (°Cd)",
     "form.nyears":"Años climatología","form.p5base0":"°Cd R1→R6 (base 0)","form.kmpm":"Humedad a MF (%)","form.target":"Humedad cosecha (%)",
     "form.kmethod":"Coef. secado k",
     "form.kmethod.kpre":"kpre — clima del llenado (Chazarreta)","form.kmethod.const":"constante 0,062","form.kmethod.manual":"manual (calibrar)",
@@ -376,10 +379,10 @@ const I18N = {
     "km.const":"constante 0,062","km.manual":"manual, calibrado por vos","km.kpre":"kpre: estimado con el clima del llenado, Chazarreta",
     "frost.note":"Curva: proporción de años con tmín ≤ umbral para cada día del año (media móvil 15 d). La tmín de NASA POWER es de celda regional (~0,5°) y suele ser <b>más suave que en bajos o vías de aire frío</b>: la probabilidad real puede ser mayor. Hitos de esta campaña: siembra {sow}{emerg} · flor. {flo}{mf}{harv}.",
     "frost.note.emerg":" · emerg. {d}","frost.note.mf":" · MF {d}","frost.note.harv":" · cosecha {d}",
-    "mark.sow":"siembra","mark.emerg":"emerg.","mark.flo":"flor.","mark.mf":"MF","mark.harv":"cosecha",
+    "mark.sow":"siembra","mark.emerg":"Emerg.","mark.ip":"IP","mark.vt":"VT","mark.flo":"Flor.","mark.mf":"MF","mark.harv":"cosecha",
     "chart.leaf.h3":"Aparición de hojas y etapas (campaña)",
     "chart.leaf.cap":"Puntas de hoja acumuladas desde la siembra. La línea punteada marca el nº total de hojas fijado en iniciación de panoja.",
-    "chart.leaf.l1":"Nº de hojas (puntas)","chart.leaf.l2":"Emergencia","chart.leaf.l3":"Iniciación de panoja","chart.leaf.l4":"Floración",
+    "chart.leaf.l1":"Nº de hojas (puntas)","chart.leaf.l2":"Emergencia","chart.leaf.l3":"Iniciación de panoja","chart.leaf.l4":"Floración (R1)","chart.leaf.l5":"VT (fin crec. foliar)",
     "chart.camp.h3":"Temperatura de la campaña — observado vs estimado",
     "chart.camp.cap":"Tmáx y tmín que usa el modelo: línea sólida donde hay dato real de este año, cortada donde se estima el futuro. El divisor marca el traspaso.",
     "chart.camp.l1":"Tmáx","chart.camp.l2":"Tmín","chart.camp.l3":"Sólido = observado · cortado = estimación",
@@ -404,7 +407,7 @@ const I18N = {
     "assume.title":"Supuestos y alcance",
     "assume.1":"El modelo reproduce el submodelo de número de hojas de CERES-Maize: iniciación de primordios por plastocrono (PHINT·0,5) y aparición por filocrono (PHINT), con la fase inductiva controlada por fotoperíodo.",
     "assume.2":"Mientras hay ≤10 hojas el ápice está en/bajo el suelo: el tiempo térmico usa <b>temperatura de suelo</b> estimada, por eso el frío temprano reduce el número de hojas.",
-    "assume.3":"<b>Floración ≈ fin de crecimiento foliar</b> (VT–R1), cuando el tiempo térmico desde emergencia alcanza (TLNO+0,5)·PHINT.",
+    "assume.3":"<b>Floración (R1 / silking):</b> se separa en dos pasos siguiendo CERES-Maize: primero <b>VT</b> (fin de crecimiento foliar), cuando el tiempo térmico desde emergencia alcanza <b>TLNO·PHINT</b>; luego una fase corta <b>VT→R1</b> con un umbral calibrable (default <b>75 °Cd</b>, base Tbase) para la emisión de estigmas. Los 75 °Cd son el valor típico del DSSAT; ajustalo desde Parámetros si lo calibrás con fenología local.",
     "assume.4":"<b>Datos de la campaña en curso:</b> los días ya transcurridos usan el dato observado de este año (NASA POWER, celda ~0,5°, con ~1 semana de atraso). Los días futuros se estiman con el método elegido.",
     "assume.5":"<b>Pronóstico estacional (CFSv2):</b> pronóstico de Open-Meteo (modelo NOAA CFSv2, ~6 meses, 50 miembros). La dispersión del ensamble es el rango; la radiación se toma de la climatología (CFSv2 no la entrega).",
     "assume.6":"<b>Análogo ENSO:</b> para los días futuros promedia solo los años históricos de la fase elegida (Niño/Niña/Neutral), clasificados por el ONI NDJ (NOAA CPC, umbral ±0,5 °C; tabla embebida, no en vivo). Cada año análogo da un punto del rango, y la línea cortada del gráfico de temperatura es el promedio de la fase.",
@@ -443,6 +446,7 @@ const I18N = {
     "form.params":"Model parameters",
     "form.p1":"P1 (°Cd juvenile)","form.phint":"PHINT (°Cd/leaf)","form.p2":"P2 (days/h)","form.p2o":"P2O (h)",
     "form.tbase":"Tbase (°C)","form.topt":"Topt (°C)","form.djti":"DJTI (days)","form.pemrg":"Sow→emerg. (°Cd)",
+    "form.vtr1":"VT→R1 (°Cd)",
     "form.nyears":"Climatology years","form.p5base0":"°Cd R1→R6 (base 0)","form.kmpm":"Grain moisture at PM (%)","form.target":"Harvest moisture (%)",
     "form.kmethod":"Drying coef. k",
     "form.kmethod.kpre":"kpre — grain-fill climate (Chazarreta)","form.kmethod.const":"constant 0.062","form.kmethod.manual":"manual (calibrate)",
@@ -476,10 +480,10 @@ const I18N = {
     "km.const":"constant 0.062","km.manual":"manual, your calibration","km.kpre":"kpre: estimated from grain-fill climate, Chazarreta",
     "frost.note":"Curve: share of years with tmin ≤ threshold for each day of the year (15-day moving average). NASA POWER tmin is a regional-cell value (~0.5°) and tends to be <b>milder than in low spots or cold-air drainage areas</b>: actual risk may be higher. Milestones this season: sowing {sow}{emerg} · silking {flo}{mf}{harv}.",
     "frost.note.emerg":" · emerg. {d}","frost.note.mf":" · PM {d}","frost.note.harv":" · harvest {d}",
-    "mark.sow":"sow","mark.emerg":"emerg.","mark.flo":"silk","mark.mf":"PM","mark.harv":"harvest",
+    "mark.sow":"sow","mark.emerg":"emerg.","mark.ip":"TI","mark.vt":"VT","mark.flo":"R1","mark.mf":"PM","mark.harv":"harvest",
     "chart.leaf.h3":"Leaf appearance and stages (season)",
     "chart.leaf.cap":"Accumulated leaf tips from sowing. The dotted line marks the total leaf number fixed at tassel initiation.",
-    "chart.leaf.l1":"Leaf number (tips)","chart.leaf.l2":"Emergence","chart.leaf.l3":"Tassel initiation","chart.leaf.l4":"Silking",
+    "chart.leaf.l1":"Leaf number (tips)","chart.leaf.l2":"Emergence","chart.leaf.l3":"Tassel initiation","chart.leaf.l4":"Silking (R1)","chart.leaf.l5":"VT (end of leaf growth)",
     "chart.camp.h3":"Season temperature — observed vs estimated",
     "chart.camp.cap":"Tmax and tmin used by the model: solid line where there is this year's observed data, dashed where the future is estimated. The divider marks the transition.",
     "chart.camp.l1":"Tmax","chart.camp.l2":"Tmin","chart.camp.l3":"Solid = observed · dashed = estimated",
@@ -504,7 +508,7 @@ const I18N = {
     "assume.title":"Assumptions and scope",
     "assume.1":"The model reproduces CERES-Maize's leaf-number sub-model: primordia initiation by plastochron (PHINT·0.5) and appearance by phyllochron (PHINT), with the inductive phase controlled by photoperiod.",
     "assume.2":"While ≤10 leaves the apex is at or below the soil surface: thermal time uses an estimated <b>soil temperature</b>, which is why early cold reduces leaf number.",
-    "assume.3":"<b>Silking ≈ end of leaf growth</b> (VT–R1), when thermal time from emergence reaches (TLNO+0.5)·PHINT.",
+    "assume.3":"<b>Silking (R1):</b> split in two steps following CERES-Maize: first <b>VT</b> (end of leaf growth), when thermal time from emergence reaches <b>TLNO·PHINT</b>; then a short <b>VT→R1</b> phase with a calibrable threshold (default <b>75 °Cd</b>, Tbase) for silk emission. The 75 °Cd value is the typical DSSAT value; tune it from Parameters if you calibrate with local phenology.",
     "assume.4":"<b>Current-season data:</b> past days use this year's observed data (NASA POWER, ~0.5° cell, ~1-week lag). Future days are estimated with the chosen method.",
     "assume.5":"<b>Seasonal forecast (CFSv2):</b> Open-Meteo forecast (NOAA CFSv2 model, ~6 months, 50 members). Ensemble spread is the range; radiation is taken from the climatology (CFSv2 does not provide it).",
     "assume.6":"<b>ENSO analog:</b> for future days, averages only the historical years of the chosen phase (Niño/Niña/Neutral), classified by the NDJ ONI (NOAA CPC, ±0.5 °C threshold; embedded table, not live). Each analog year is one point of the range, and the dashed line in the temperature chart is the phase average.",
@@ -598,12 +602,14 @@ function daylengths(lat,doy){
   return {dayl:dl(-0.833),twilen:dl(-6.0)};
 }
 
-// Driver fenológico: de siembra a floración. weather = [{date,doy,tmax,tmin,srad,dayl,twilen}], warm=offset °C
+// Driver fenológico: siembra → R1. weather = [{date,doy,tmax,tmin,srad,dayl,twilen}], warm=offset °C
+// Etapas CERES-Maize: 1 emerg→fin juvenil (P1); 2 fase inductiva (fotoperíodo, fija TLNO);
+// 3 IP→VT fin de crecimiento foliar (sumE desde emerg ≥ TLNO·PHINT); 4 VT→R1 silking (°Cd p.vtr1 base tbase).
 function simular(weather,p,warm){
   warm=warm||0;
   let total=0, emerged=false, emergD=null;
-  let sumE=0, sind=0, leafno=0, etapa=1, TLNO=null, tiD=null, floD=null;
-  const trace=[]; // {d, leaf, cumFromSow}
+  let sumE=0, sind=0, leafno=0, etapa=1, TLNO=null, tiD=null, vtD=null, floD=null, sumAtVT=null;
+  const trace=[];
   for(let d=0; d<weather.length; d++){
     const w=weather[d];
     const tmax=w.tmax+warm, tmin=w.tmin+warm;
@@ -621,14 +627,16 @@ function simular(weather,p,warm){
       const ratein = w.twilen>p.p2o ? 1/(p.djti+p.p2*(w.twilen-p.p2o)) : 1/p.djti;
       sind+=ratein;
       if(sind>=1 && TLNO===null){ TLNO=sumE/(p.phint*0.5)+5; tiD=d; etapa=3; }
-    } else if(etapa===3){                            // IP -> fin de crecimiento foliar ≈ floración
-      if(floD===null && sumE >= (TLNO+0.5)*p.phint){ floD=d; }
+    } else if(etapa===3){                            // IP → VT (fin de crecimiento foliar)
+      if(vtD===null && sumE >= TLNO*p.phint){ vtD=d; sumAtVT=sumE; etapa=4; }
+    } else if(etapa===4){                            // VT → R1 (silking), fase corta ~75 °Cd base tbase
+      if(floD===null && (sumE - sumAtVT) >= p.vtr1){ floD=d; }
     }
     leafno=sumE/p.phint;
     trace.push({d:d,leaf:Math.min(leafno, TLNO!==null?TLNO:leafno),cum:total});
     if(floD!==null) break;
   }
-  return {emergD,tiD,floD,TLNO,trace,
+  return {emergD,tiD,vtD,floD,TLNO,trace,
           gddFlo: floD!==null ? Math.round(trace[trace.length-1].cum) : null};
 }
 
@@ -759,9 +767,10 @@ function chartLeaf(host, sim){
     svg.appendChild(el("line",{x1:x,y1:m.t,x2:x,y2:H-m.b,stroke:color,"stroke-width":1.5,opacity:.8}));
     const t=el("text",{x:x+4,y:m.t+11,"font-size":10.5,fill:color,"font-weight":600});t.textContent=label;svg.appendChild(t);
   }
-  marker(sim.emergD,css('--soil'),"Emerg.");
-  marker(sim.tiD,css('--maize'),"IP");
-  marker(sim.floD,css('--danger'),"Flor.");
+  marker(sim.emergD,css('--soil'),tt("mark.emerg"));
+  marker(sim.tiD,css('--maize'),tt("mark.ip"));
+  marker(sim.vtD,css('--cool'),tt("mark.vt"));
+  marker(sim.floD,css('--danger'),tt("mark.flo"));
   host.appendChild(svg);
 }
 
@@ -1108,6 +1117,7 @@ const $=id=>document.getElementById(id);
 function params(){
   return {p1:+$("p1").value,phint:+$("phint").value,p2:+$("p2").value,p2o:+$("p2o").value,
           tbase:+$("tbase").value,topt:+$("topt").value,djti:+$("djti").value,pemrg:+$("pemrg").value,
+          vtr1:+$("vtr1").value,
           p5base0:+$("p5base0").value,kmpm:+$("kmpm").value,target:+$("target").value,kmethod:$("kmethod").value,kman:+$("kman").value};
 }
 function setStatus(msg,isErr){const s=$("status");s.innerHTML=msg;s.className="status"+(isErr?" err":"");s.hidden=false;}
