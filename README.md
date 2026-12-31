@@ -40,6 +40,10 @@ git add index.html && git commit -m "Describí el cambio" && git push
 
 GitHub Pages republica solo en ~1 minuto.
 
+## Licencia
+
+[MIT](LICENSE) © Facundo Curin. Podés usar, copiar, modificar y redistribuir el código libremente; se agradece citar el repositorio.
+
 ## Fuentes
 
 - Jones, C.A. & Kiniry, J.R. (1986). *CERES-Maize: A Simulation Model of Maize Growth and Development.*
