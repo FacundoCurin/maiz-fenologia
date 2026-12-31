@@ -1,8 +1,11 @@
 # Hojas y Floración en Maíz
 
-App web para estimar el **número total de hojas** y la **fecha de floración** de un híbrido de maíz, para la campaña en curso, a partir de datos de temperatura y el submodelo fenológico de CERES-Maize (Kiniry).
+> 🇬🇧 **English version:** [README.en.md](README.en.md)
+
+App web para estimar el **número total de hojas**, la **fecha de floración**, la **madurez fisiológica**, la **cosecha** y el **riesgo de heladas** de un híbrido de maíz, para la campaña en curso, a partir de datos de temperatura y el submodelo fenológico de CERES-Maize (Kiniry).
 
 🌱 **App en vivo:** https://facundocurin.github.io/maiz-fenologia/
+🌐 **Idiomas:** español · inglés (selector ES/EN en la esquina superior derecha)
 
 ## Qué hace
 
@@ -13,7 +16,9 @@ App web para estimar el **número total de hojas** y la **fecha de floración** 
   - **Estimación del futuro**, por uno de dos métodos:
     - **Pronóstico estacional CFSv2** (Open-Meteo, 50 miembros de ensamble).
     - **Análogo ENSO**: promedio de los años históricos de la fase elegida (Niño / Niña / Neutral), clasificados por el índice ONI NDJ (NOAA CPC, umbral ±0,5 °C).
-- Devuelve número de hojas, fecha de floración, días a floración, °Cd y rangos de incertidumbre, con gráficos de: aparición de hojas y etapas, temperatura de la campaña (observado vs estimado), dispersión del ensamble/años análogos, y climatología del sitio.
+- Modela **llenado de grano R1→R6** (tiempo térmico base 0 °C) y **secado post-madurez** con el modelo de Chazarreta et al. (2023).
+- Calcula la **probabilidad diaria de helada** por día del año a partir de los ~20 años de NASA POWER descargados, con dos umbrales (**≤3 °C** meteorológica y **≤0 °C** agronómica fuerte), y marca sobre la curva los hitos del ciclo (siembra, emergencia, floración, MF, cosecha) para ver de un vistazo si alguno cae en zona de riesgo.
+- Devuelve número de hojas, fecha de floración, días a floración, °Cd, humedad del grano, probabilidades de helada y rangos de incertidumbre, con gráficos de: aparición de hojas y etapas, temperatura de la campaña (observado vs estimado), secado del grano, dispersión del ensamble/años análogos, climatología del sitio y probabilidad de heladas.
 - Un deslizador de **escenario de calentamiento** (±°C) permite explorar un clima más cálido.
 
 ## Cómo funciona por dentro
@@ -23,7 +28,7 @@ App web para estimar el **número total de hojas** y la **fecha de floración** 
 - **NASA POWER** — temperatura y radiación diarias (histórico y observado reciente).
 - **Open-Meteo Seasonal Forecast** — pronóstico estacional del modelo NOAA CFSv2.
 
-El índice ONI para la clasificación ENSO está embebido en el código (NOAA no lo sirve en vivo por CORS).
+El índice ONI para la clasificación ENSO está embebido en el código (NOAA no lo sirve en vivo por CORS). La interfaz está en español e inglés (diccionario i18n embebido, la elección se guarda en `localStorage`).
 
 ## Actualizar la web
 
@@ -39,6 +44,7 @@ GitHub Pages republica solo en ~1 minuto.
 
 - Jones, C.A. & Kiniry, J.R. (1986). *CERES-Maize: A Simulation Model of Maize Growth and Development.*
 - DSSAT-CSM, `Plant/CERES-Maize/MZ_PHENOL.for` (submodelo de número de hojas).
+- Chazarreta, Y.D., et al. (2023). *Modeling grain water concentration dynamics after physiological maturity in maize.* Field Crops Research.
 - NASA POWER (https://power.larc.nasa.gov/).
 - Open-Meteo Seasonal Forecast (https://open-meteo.com/).
 - NOAA CPC — Oceanic Niño Index (ONI).
