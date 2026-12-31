@@ -91,6 +91,10 @@
   .assume ul{margin:6px 0 0;padding-left:18px}
   .assume li{margin:3px 0}
   .srcline{font-size:.78rem;color:var(--muted);margin-top:6px}
+  .langsw{margin-left:auto;display:inline-flex;gap:0;border:1px solid var(--line);border-radius:999px;background:var(--panel);overflow:hidden;font-size:.78rem;font-weight:600}
+  .langsw button{background:transparent;border:0;color:var(--muted);cursor:pointer;padding:5px 11px;font:inherit;letter-spacing:.03em}
+  .langsw button[aria-pressed="true"]{background:var(--maize);color:#1a1300}
+  .langsw button:hover:not([aria-pressed="true"]){color:var(--fg)}
   a{color:var(--crop)}
   text{font-family:var(--sans)}
   .spin{display:inline-block;width:13px;height:13px;border:2px solid var(--line);
@@ -101,56 +105,60 @@
 
 <div class="wrap">
   <header class="top">
-    <h1>Hojas y Floración en Maíz</h1>
+    <h1 data-i18n="app.h1">Hojas y Floración en Maíz</h1>
+    <div class="langsw" role="group" aria-label="Language">
+      <button type="button" id="lang_es" aria-pressed="true">ES</button>
+      <button type="button" id="lang_en" aria-pressed="false">EN</button>
+    </div>
   </header>
-  <p class="sub">Estima el número total de hojas y la fecha de floración de un híbrido de maíz para la campaña en curso:
+  <p class="sub" data-i18n="app.sub">Estima el número total de hojas y la fecha de floración de un híbrido de maíz para la campaña en curso:
   datos observados de este año (NASA POWER) más una estimación de temperatura para lo que falta, con el submodelo
   fenológico de CERES-Maize (Kiniry).</p>
 
   <div class="grid">
     <!-- PANEL DE CONTROL -->
     <form class="card panel" id="form" autocomplete="off">
-      <h2>Sitio y cultivo</h2>
+      <h2 data-i18n="form.site_crop">Sitio y cultivo</h2>
       <div class="field">
-        <label for="loc">Localidad (etiqueta)</label>
+        <label for="loc" data-i18n="form.loc">Localidad (etiqueta)</label>
         <input type="text" id="loc" value="Pergamino, BA">
       </div>
       <div class="row2">
         <div class="field">
-          <label for="lat">Latitud</label>
+          <label for="lat" data-i18n="form.lat">Latitud</label>
           <input type="number" id="lat" value="-33.93" step="0.01" min="-60" max="60">
         </div>
         <div class="field">
-          <label for="lon">Longitud</label>
+          <label for="lon" data-i18n="form.lon">Longitud</label>
           <input type="number" id="lon" value="-60.57" step="0.01" min="-180" max="180">
         </div>
       </div>
       <div class="field">
-        <label for="mode">Estimación para los días futuros</label>
+        <label for="mode" data-i18n="form.mode">Estimación para los días futuros</label>
         <select id="mode">
-          <option value="cfs" selected>Pronóstico estacional (CFSv2)</option>
-          <option value="enso">Análogo ENSO (Niño / Niña)</option>
+          <option value="cfs" selected data-i18n="form.mode.cfs">Pronóstico estacional (CFSv2)</option>
+          <option value="enso" data-i18n="form.mode.enso">Análogo ENSO (Niño / Niña)</option>
         </select>
-        <p class="hint" id="modehint">Días transcurridos: observado de este año. Días futuros: pronóstico estacional CFSv2 (~6 meses, 50 miembros).</p>
+        <p class="hint" id="modehint" data-i18n="form.mode.hint.cfs">Días transcurridos: observado de este año. Días futuros: pronóstico estacional CFSv2 (~6 meses, 50 miembros).</p>
       </div>
       <div class="field" id="ensofield" hidden>
-        <label for="enso">Fase ENSO de la campaña</label>
+        <label for="enso" data-i18n="form.enso">Fase ENSO de la campaña</label>
         <select id="enso">
-          <option value="nina" selected>La Niña</option>
-          <option value="nino">El Niño</option>
-          <option value="neutral">Neutral</option>
+          <option value="nina" selected data-i18n="form.enso.nina">La Niña</option>
+          <option value="nino" data-i18n="form.enso.nino">El Niño</option>
+          <option value="neutral" data-i18n="form.enso.neutral">Neutral</option>
         </select>
-        <p class="hint">Promedia solo los años históricos de esa fase (ONI NDJ, umbral ±0,5 °C).</p>
+        <p class="hint" data-i18n="form.enso.hint">Promedia solo los años históricos de esa fase (ONI NDJ, umbral ±0,5 °C).</p>
       </div>
       <div class="row2">
         <div class="field">
-          <label for="sow">Fecha de siembra</label>
+          <label for="sow" data-i18n="form.sow">Fecha de siembra</label>
           <input type="date" id="sow" value="2026-11-10">
         </div>
         <div class="field">
-          <label for="mad">Madurez</label>
+          <label for="mad" data-i18n="form.mad">Madurez</label>
           <select id="mad">
-            <option value="120">Corto (P1≈120)</option>
+            <option value="120" data-i18n="form.mad.short">Corto (P1≈120)</option>
             <option value="180">MR100 (P1≈180)</option>
             <option value="195">MR105 (P1≈195)</option>
             <option value="210">MR110 (P1≈210)</option>
@@ -158,149 +166,149 @@
             <option value="240">MR120 (P1≈240)</option>
             <option value="255">MR125 (P1≈255)</option>
             <option value="270">MR130 (P1≈270)</option>
-            <option value="200" selected>Medio (P1≈200)</option>
-            <option value="300">Largo (P1≈300)</option>
-            <option value="custom">Personalizado</option>
+            <option value="200" selected data-i18n="form.mad.medium">Medio (P1≈200)</option>
+            <option value="300" data-i18n="form.mad.long">Largo (P1≈300)</option>
+            <option value="custom" data-i18n="form.mad.custom">Personalizado</option>
           </select>
         </div>
       </div>
       <div class="field">
-        <label for="warm">Escenario de calentamiento</label>
+        <label for="warm" data-i18n="form.warm">Escenario de calentamiento</label>
         <div class="slider-row">
           <input type="range" id="warm" min="-2" max="5" step="0.5" value="0">
           <span class="warmval" id="warmval">0.0 °C</span>
         </div>
-        <p class="hint">Suma esta diferencia a tmáx y tmín (proxy simple de un clima más cálido).</p>
+        <p class="hint" data-i18n="form.warm.hint">Suma esta diferencia a tmáx y tmín (proxy simple de un clima más cálido).</p>
       </div>
 
       <details class="adv">
-        <summary>Parámetros del modelo</summary>
+        <summary data-i18n="form.params">Parámetros del modelo</summary>
         <div class="advgrid">
-          <div class="field"><label for="p1">P1 (°Cd juvenil)</label><input type="number" id="p1" value="200" step="5"></div>
-          <div class="field"><label for="phint">PHINT (°Cd/hoja)</label><input type="number" id="phint" value="45" step="0.1"></div>
-          <div class="field"><label for="p2">P2 (días/h)</label><input type="number" id="p2" value="0" step="0.05"></div>
-          <div class="field"><label for="p2o">P2O (h)</label><input type="number" id="p2o" value="12.5" step="0.1"></div>
-          <div class="field"><label for="tbase">Tbase (°C)</label><input type="number" id="tbase" value="8" step="0.5"></div>
-          <div class="field"><label for="topt">Topt (°C)</label><input type="number" id="topt" value="34" step="0.5"></div>
-          <div class="field"><label for="djti">DJTI (días)</label><input type="number" id="djti" value="4" step="0.5"></div>
-          <div class="field"><label for="pemrg">Siembra→emerg. (°Cd)</label><input type="number" id="pemrg" value="100" step="5"></div>
-          <div class="field"><label for="nyears">Años climatología</label><input type="number" id="nyears" value="20" step="1" min="5" max="40"></div>
-          <div class="field"><label for="p5base0">°Cd R1→R6 (base 0)</label><input type="number" id="p5base0" value="1300" step="25"></div>
-          <div class="field"><label for="kmpm">Humedad a MF (%)</label><input type="number" id="kmpm" value="35" step="0.5"></div>
-          <div class="field"><label for="target">Humedad cosecha (%)</label><input type="number" id="target" value="14.5" step="0.5"></div>
-          <div class="field"><label for="kmethod">Coef. secado k</label><select id="kmethod"><option value="kpre" selected>kpre — clima del llenado (Chazarreta)</option><option value="const">constante 0,062</option><option value="manual">manual (calibrar)</option></select></div>
-          <div class="field" id="kmanfield" hidden><label for="kman">k manual</label><input type="number" id="kman" value="0.045" step="0.005" min="0.005" max="0.12"></div>
+          <div class="field"><label for="p1" data-i18n="form.p1">P1 (°Cd juvenil)</label><input type="number" id="p1" value="200" step="5"></div>
+          <div class="field"><label for="phint" data-i18n="form.phint">PHINT (°Cd/hoja)</label><input type="number" id="phint" value="45" step="0.1"></div>
+          <div class="field"><label for="p2" data-i18n="form.p2">P2 (días/h)</label><input type="number" id="p2" value="0" step="0.05"></div>
+          <div class="field"><label for="p2o" data-i18n="form.p2o">P2O (h)</label><input type="number" id="p2o" value="12.5" step="0.1"></div>
+          <div class="field"><label for="tbase" data-i18n="form.tbase">Tbase (°C)</label><input type="number" id="tbase" value="8" step="0.5"></div>
+          <div class="field"><label for="topt" data-i18n="form.topt">Topt (°C)</label><input type="number" id="topt" value="34" step="0.5"></div>
+          <div class="field"><label for="djti" data-i18n="form.djti">DJTI (días)</label><input type="number" id="djti" value="4" step="0.5"></div>
+          <div class="field"><label for="pemrg" data-i18n="form.pemrg">Siembra→emerg. (°Cd)</label><input type="number" id="pemrg" value="100" step="5"></div>
+          <div class="field"><label for="nyears" data-i18n="form.nyears">Años climatología</label><input type="number" id="nyears" value="20" step="1" min="5" max="40"></div>
+          <div class="field"><label for="p5base0" data-i18n="form.p5base0">°Cd R1→R6 (base 0)</label><input type="number" id="p5base0" value="1300" step="25"></div>
+          <div class="field"><label for="kmpm" data-i18n="form.kmpm">Humedad a MF (%)</label><input type="number" id="kmpm" value="35" step="0.5"></div>
+          <div class="field"><label for="target" data-i18n="form.target">Humedad cosecha (%)</label><input type="number" id="target" value="14.5" step="0.5"></div>
+          <div class="field"><label for="kmethod" data-i18n="form.kmethod">Coef. secado k</label><select id="kmethod"><option value="kpre" selected data-i18n="form.kmethod.kpre">kpre — clima del llenado (Chazarreta)</option><option value="const" data-i18n="form.kmethod.const">constante 0,062</option><option value="manual" data-i18n="form.kmethod.manual">manual (calibrar)</option></select></div>
+          <div class="field" id="kmanfield" hidden><label for="kman" data-i18n="form.kman">k manual</label><input type="number" id="kman" value="0.045" step="0.005" min="0.005" max="0.12"></div>
         </div>
       </details>
 
       <div style="margin-top:16px">
-        <button type="submit" class="go" id="go">Calcular</button>
+        <button type="submit" class="go" id="go" data-i18n="form.calc">Calcular</button>
       </div>
     </form>
 
     <!-- RESULTADOS -->
     <div class="results">
-      <div class="status" id="status">Ingresá el sitio y la fecha de siembra, y presioná <b>Calcular</b>.
+      <div class="status" id="status" data-i18n-html="status.initial">Ingresá el sitio y la fecha de siembra, y presioná <b>Calcular</b>.
         La app descarga ~20 años de datos diarios de NASA POWER para ese punto.</div>
       <div id="out" hidden>
         <div class="kpis" style="margin-bottom:20px">
-          <div class="kpi maize"><div class="lab">Nº total de hojas</div><div class="big" id="k_tlno">–</div><div class="rng" id="k_tlno_r"></div></div>
-          <div class="kpi crop"><div class="lab">Floración</div><div class="big" id="k_flo">–</div><div class="rng" id="k_flo_r"></div></div>
-          <div class="kpi soil"><div class="lab">Días a floración</div><div class="big" id="k_days">–</div><div class="rng" id="k_days_r"></div></div>
-          <div class="kpi cool"><div class="lab">°Cd a floración</div><div class="big" id="k_gdd">–</div><div class="rng" id="k_gdd_r"></div></div>
+          <div class="kpi maize"><div class="lab" data-i18n="kpi.tlno">Nº total de hojas</div><div class="big" id="k_tlno">–</div><div class="rng" id="k_tlno_r"></div></div>
+          <div class="kpi crop"><div class="lab" data-i18n="kpi.flo">Floración</div><div class="big" id="k_flo">–</div><div class="rng" id="k_flo_r"></div></div>
+          <div class="kpi soil"><div class="lab" data-i18n="kpi.days">Días a floración</div><div class="big" id="k_days">–</div><div class="rng" id="k_days_r"></div></div>
+          <div class="kpi cool"><div class="lab" data-i18n="kpi.gdd">°Cd a floración</div><div class="big" id="k_gdd">–</div><div class="rng" id="k_gdd_r"></div></div>
         </div>
         <div class="kpis" style="margin-bottom:8px">
-          <div class="kpi soil"><div class="lab">Madurez fisiológica</div><div class="big" id="k_pm">–</div><div class="rng" id="k_pm_r"></div></div>
-          <div class="kpi crop"><div class="lab">Cosecha (humedad obj.)</div><div class="big" id="k_harv">–</div><div class="rng" id="k_harv_r"></div></div>
-          <div class="kpi maize"><div class="lab">Días de llenado</div><div class="big" id="k_fill">–</div><div class="rng" id="k_fill_r"></div></div>
-          <div class="kpi cool"><div class="lab">Días de secado</div><div class="big" id="k_dry">–</div><div class="rng" id="k_dry_r"></div></div>
+          <div class="kpi soil"><div class="lab" data-i18n="kpi.pm">Madurez fisiológica</div><div class="big" id="k_pm">–</div><div class="rng" id="k_pm_r"></div></div>
+          <div class="kpi crop"><div class="lab" data-i18n="kpi.harv">Cosecha (humedad obj.)</div><div class="big" id="k_harv">–</div><div class="rng" id="k_harv_r"></div></div>
+          <div class="kpi maize"><div class="lab" data-i18n="kpi.fill">Días de llenado</div><div class="big" id="k_fill">–</div><div class="rng" id="k_fill_r"></div></div>
+          <div class="kpi cool"><div class="lab" data-i18n="kpi.dry">Días de secado</div><div class="big" id="k_dry">–</div><div class="rng" id="k_dry_r"></div></div>
         </div>
         <p class="cap" id="fill_cond" style="margin:0 0 20px"></p>
 
         <div class="card chart" style="margin-bottom:20px">
-          <h3>Aparición de hojas y etapas (campaña)</h3>
-          <p class="cap">Puntas de hoja acumuladas desde la siembra. La línea punteada marca el nº total de hojas fijado en iniciación de panoja.</p>
+          <h3 data-i18n="chart.leaf.h3">Aparición de hojas y etapas (campaña)</h3>
+          <p class="cap" data-i18n="chart.leaf.cap">Puntas de hoja acumuladas desde la siembra. La línea punteada marca el nº total de hojas fijado en iniciación de panoja.</p>
           <div id="chart_leaf"></div>
           <div class="legend">
-            <span><span class="swatch" style="background:var(--crop)"></span>Nº de hojas (puntas)</span>
-            <span><span class="swatch" style="background:var(--soil)"></span>Emergencia</span>
-            <span><span class="swatch" style="background:var(--maize)"></span>Iniciación de panoja</span>
-            <span><span class="swatch" style="background:var(--danger)"></span>Floración</span>
+            <span><span class="swatch" style="background:var(--crop)"></span><span data-i18n="chart.leaf.l1">Nº de hojas (puntas)</span></span>
+            <span><span class="swatch" style="background:var(--soil)"></span><span data-i18n="chart.leaf.l2">Emergencia</span></span>
+            <span><span class="swatch" style="background:var(--maize)"></span><span data-i18n="chart.leaf.l3">Iniciación de panoja</span></span>
+            <span><span class="swatch" style="background:var(--danger)"></span><span data-i18n="chart.leaf.l4">Floración</span></span>
           </div>
         </div>
 
         <div class="card chart" style="margin-bottom:20px">
-          <h3>Temperatura de la campaña — observado vs estimado</h3>
-          <p class="cap">Tmáx y tmín que usa el modelo: línea sólida donde hay dato real de este año, cortada donde se estima el futuro. El divisor marca el traspaso.</p>
+          <h3 data-i18n="chart.camp.h3">Temperatura de la campaña — observado vs estimado</h3>
+          <p class="cap" data-i18n="chart.camp.cap">Tmáx y tmín que usa el modelo: línea sólida donde hay dato real de este año, cortada donde se estima el futuro. El divisor marca el traspaso.</p>
           <div id="chart_camp"></div>
           <div class="legend">
-            <span><span class="swatch" style="background:var(--danger)"></span>Tmáx</span>
-            <span><span class="swatch" style="background:var(--cool)"></span>Tmín</span>
-            <span>Sólido = observado · cortado = estimación</span>
+            <span><span class="swatch" style="background:var(--danger)"></span><span data-i18n="chart.camp.l1">Tmáx</span></span>
+            <span><span class="swatch" style="background:var(--cool)"></span><span data-i18n="chart.camp.l2">Tmín</span></span>
+            <span data-i18n="chart.camp.l3">Sólido = observado · cortado = estimación</span>
           </div>
         </div>
 
         <div class="card chart" style="margin-bottom:20px">
-          <h3>Secado del grano (humedad %)</h3>
-          <p class="cap">Desde madurez fisiológica (~humedad a MF) hasta la humedad objetivo de cosecha, con el modelo de dry-down de Chazarreta (2023). Sólido = observado, cortado = estimado; la línea punteada tenue es la humedad de equilibrio (Me).</p>
+          <h3 data-i18n="chart.dry.h3">Secado del grano (humedad %)</h3>
+          <p class="cap" data-i18n="chart.dry.cap">Desde madurez fisiológica (~humedad a MF) hasta la humedad objetivo de cosecha, con el modelo de dry-down de Chazarreta (2023). Sólido = observado, cortado = estimado; la línea punteada tenue es la humedad de equilibrio (Me).</p>
           <div id="chart_dry"></div>
           <div class="legend">
-            <span><span class="swatch" style="background:var(--danger)"></span>Humedad del grano</span>
-            <span><span class="swatch" style="background:var(--crop)"></span>Objetivo de cosecha</span>
-            <span><span class="swatch" style="background:var(--cool)"></span>Me (equilibrio)</span>
+            <span><span class="swatch" style="background:var(--danger)"></span><span data-i18n="chart.dry.l1">Humedad del grano</span></span>
+            <span><span class="swatch" style="background:var(--crop)"></span><span data-i18n="chart.dry.l2">Objetivo de cosecha</span></span>
+            <span><span class="swatch" style="background:var(--cool)"></span><span data-i18n="chart.dry.l3">Me (equilibrio)</span></span>
           </div>
         </div>
 
         <div class="card chart" style="margin-bottom:20px">
-          <h3 id="dist_h3">Variabilidad interanual</h3>
-          <p class="cap" id="dist_cap">Fecha de floración simulada con el clima real de cada año (misma fecha de siembra). Cada punto es un año.</p>
+          <h3 id="dist_h3" data-i18n="chart.dist.h3">Variabilidad interanual</h3>
+          <p class="cap" id="dist_cap" data-i18n="chart.dist.cap">Fecha de floración simulada con el clima real de cada año (misma fecha de siembra). Cada punto es un año.</p>
           <div id="chart_dist"></div>
         </div>
 
         <div class="card chart" style="margin-bottom:20px">
-          <h3>Climatología de temperatura del sitio</h3>
-          <p class="cap">Promedio diario de tmáx y tmín (NASA POWER, todos los años). La franja sombreada es la ventana siembra→floración de la campaña.</p>
+          <h3 data-i18n="chart.clim.h3">Climatología de temperatura del sitio</h3>
+          <p class="cap" data-i18n="chart.clim.cap">Promedio diario de tmáx y tmín (NASA POWER, todos los años). La franja sombreada es la ventana siembra→floración de la campaña.</p>
           <div id="chart_clim"></div>
           <div class="legend">
-            <span><span class="swatch" style="background:var(--danger)"></span>Tmáx</span>
-            <span><span class="swatch" style="background:var(--cool)"></span>Tmín</span>
+            <span><span class="swatch" style="background:var(--danger)"></span><span data-i18n="chart.clim.l1">Tmáx</span></span>
+            <span><span class="swatch" style="background:var(--cool)"></span><span data-i18n="chart.clim.l2">Tmín</span></span>
           </div>
         </div>
 
         <div class="card chart" style="margin-bottom:20px">
-          <h3>Probabilidad de heladas por día del año</h3>
-          <p class="cap">Frecuencia diaria histórica de heladas (NASA POWER, tmín abrigo, media móvil de 15 días). Las líneas verticales marcan los hitos del ciclo: si <b>emergencia</b> o <b>fin de llenado</b> caen en la zona con probabilidad &gt; 0, hay riesgo. Umbrales: <b>≤3 °C</b> (helada meteorológica; follaje suele estar 2–3 °C más frío) y <b>≤0 °C</b> (helada agronómica fuerte).</p>
+          <h3 data-i18n="chart.frost.h3">Probabilidad de heladas por día del año</h3>
+          <p class="cap" data-i18n-html="chart.frost.cap">Frecuencia diaria histórica de heladas (NASA POWER, tmín abrigo, media móvil de 15 días). Las líneas verticales marcan los hitos del ciclo: si <b>emergencia</b> o <b>fin de llenado</b> caen en la zona con probabilidad &gt; 0, hay riesgo. Umbrales: <b>≤3 °C</b> (helada meteorológica; follaje suele estar 2–3 °C más frío) y <b>≤0 °C</b> (helada agronómica fuerte).</p>
           <div class="kpis" style="margin-bottom:14px">
-            <div class="kpi soil"><div class="lab">Prob. helada en emergencia</div><div class="big" id="k_fr_emerg">–</div><div class="rng" id="k_fr_emerg_r"></div></div>
-            <div class="kpi maize"><div class="lab">Prob. helada en fin de llenado (MF)</div><div class="big" id="k_fr_mf">–</div><div class="rng" id="k_fr_mf_r"></div></div>
-            <div class="kpi cool"><div class="lab">Riesgo acum. siembra → V6</div><div class="big" id="k_fr_late">–</div><div class="rng" id="k_fr_late_r"></div></div>
-            <div class="kpi danger"><div class="lab">Riesgo acum. flor. → cosecha</div><div class="big" id="k_fr_early">–</div><div class="rng" id="k_fr_early_r"></div></div>
+            <div class="kpi soil"><div class="lab" data-i18n="kpi.fr.emerg">Prob. helada en emergencia</div><div class="big" id="k_fr_emerg">–</div><div class="rng" id="k_fr_emerg_r"></div></div>
+            <div class="kpi maize"><div class="lab" data-i18n="kpi.fr.mf">Prob. helada en fin de llenado (MF)</div><div class="big" id="k_fr_mf">–</div><div class="rng" id="k_fr_mf_r"></div></div>
+            <div class="kpi cool"><div class="lab" data-i18n="kpi.fr.late">Riesgo acum. siembra → V6</div><div class="big" id="k_fr_late">–</div><div class="rng" id="k_fr_late_r"></div></div>
+            <div class="kpi danger"><div class="lab" data-i18n="kpi.fr.early">Riesgo acum. flor. → cosecha</div><div class="big" id="k_fr_early">–</div><div class="rng" id="k_fr_early_r"></div></div>
           </div>
           <div id="chart_frost"></div>
           <div class="legend">
-            <span><span class="swatch" style="background:var(--cool)"></span>P(tmín ≤ 3 °C)</span>
-            <span><span class="swatch" style="background:var(--danger)"></span>P(tmín ≤ 0 °C)</span>
-            <span><span class="swatch" style="background:var(--soil)"></span>siembra · emerg.</span>
-            <span><span class="swatch" style="background:var(--maize)"></span>flor.</span>
-            <span><span class="swatch" style="background:var(--crop)"></span>MF · cosecha</span>
+            <span><span class="swatch" style="background:var(--cool)"></span><span data-i18n="chart.frost.l1">P(tmín ≤ 3 °C)</span></span>
+            <span><span class="swatch" style="background:var(--danger)"></span><span data-i18n="chart.frost.l2">P(tmín ≤ 0 °C)</span></span>
+            <span><span class="swatch" style="background:var(--soil)"></span><span data-i18n="chart.frost.l3">siembra · emerg.</span></span>
+            <span><span class="swatch" style="background:var(--maize)"></span><span data-i18n="chart.frost.l4">flor.</span></span>
+            <span><span class="swatch" style="background:var(--crop)"></span><span data-i18n="chart.frost.l5">MF · cosecha</span></span>
           </div>
           <p class="cap" id="frost_note" style="margin-top:10px"></p>
         </div>
 
         <div class="card panel assume">
-          <h2 style="font-size:1rem">Supuestos y alcance</h2>
+          <h2 style="font-size:1rem" data-i18n="assume.title">Supuestos y alcance</h2>
           <ul>
-            <li>El modelo reproduce el submodelo de número de hojas de CERES-Maize: iniciación de primordios por plastocrono (PHINT·0,5) y aparición por filocrono (PHINT), con la fase inductiva controlada por fotoperíodo.</li>
-            <li>Mientras hay ≤10 hojas el ápice está en/bajo el suelo: el tiempo térmico usa <b>temperatura de suelo</b> estimada, por eso el frío temprano reduce el número de hojas.</li>
-            <li><b>Floración ≈ fin de crecimiento foliar</b> (VT–R1), cuando el tiempo térmico desde emergencia alcanza (TLNO+0,5)·PHINT.</li>
-            <li><b>Datos de la campaña en curso:</b> los días ya transcurridos usan el dato observado de este año (NASA POWER, celda ~0,5°, con ~1 semana de atraso). Los días futuros se estiman con el método elegido.</li>
-            <li><b>Pronóstico estacional (CFSv2):</b> pronóstico de Open-Meteo (modelo NOAA CFSv2, ~6 meses, 50 miembros). La dispersión del ensamble es el rango; la radiación se toma de la climatología (CFSv2 no la entrega).</li>
-            <li><b>Análogo ENSO:</b> para los días futuros promedia solo los años históricos de la fase elegida (Niño/Niña/Neutral), clasificados por el ONI NDJ (NOAA CPC, umbral ±0,5 °C; tabla embebida, no en vivo). Cada año análogo da un punto del rango, y la línea cortada del gráfico de temperatura es el promedio de la fase.</li>
-            <li><b>Llenado R1→R6:</b> tiempo térmico con <b>base 0 °C</b> desde floración hasta madurez fisiológica (°Cd calibrable). Resume T, radiación y VPD del período de llenado.</li>
-            <li><b>Secado post-madurez:</b> modelo de <b>Chazarreta et al. (2023)</b>: la humedad del grano decae hacia la humedad de equilibrio Me (Henderson) con el coeficiente kpre (función de radiación y VPD del llenado); la cosecha es a la humedad objetivo. No considera rasgos del híbrido (pericarpio, chalas, etc.). El k se <b>acota al rango calibrado</b> por el paper (0,013–0,067) para no extrapolar.</li>
-            <li><b>El secado puede dar más rápido que en el campo:</b> la humedad relativa de NASA POWER es de la celda regional (~0,5°) y suele ser <b>más seca que un lote de maíz regado</b>, lo que sube el VPD y acelera el secado respecto a lo observado a campo. Conviene <b>calibrar k</b> con tu experiencia local (o usar el k constante).</li>
-            <li><b>No</b> incluye estrés hídrico ni de nitrógeno, que en condiciones reales pueden adelantar o atrasar el desarrollo.</li>
-            <li><b>Heladas:</b> frecuencia empírica sobre todos los años descargados de NASA POWER (tmín abrigo a 2 m). Se evalúan dos ventanas respecto al calendario de la campaña en curso: <b>siembra → siembra +45 d</b> (helada tardía, cultivo joven) y <b>floración → cosecha</b> (helada temprana, llenado y secado). Umbrales: ≤3 °C (meteorológica; el follaje suele estar 2–3 °C más frío que el abrigo) y ≤0 °C (ya con daño agronómico claro). La <b>tmín de NASA POWER es de celda regional</b> (~0,5°) y suaviza mínimos locales: en bajos y vías de aire frío la probabilidad real puede ser mayor.</li>
+            <li data-i18n-html="assume.1">El modelo reproduce el submodelo de número de hojas de CERES-Maize: iniciación de primordios por plastocrono (PHINT·0,5) y aparición por filocrono (PHINT), con la fase inductiva controlada por fotoperíodo.</li>
+            <li data-i18n-html="assume.2">Mientras hay ≤10 hojas el ápice está en/bajo el suelo: el tiempo térmico usa <b>temperatura de suelo</b> estimada, por eso el frío temprano reduce el número de hojas.</li>
+            <li data-i18n-html="assume.3"><b>Floración ≈ fin de crecimiento foliar</b> (VT–R1), cuando el tiempo térmico desde emergencia alcanza (TLNO+0,5)·PHINT.</li>
+            <li data-i18n-html="assume.4"><b>Datos de la campaña en curso:</b> los días ya transcurridos usan el dato observado de este año (NASA POWER, celda ~0,5°, con ~1 semana de atraso). Los días futuros se estiman con el método elegido.</li>
+            <li data-i18n-html="assume.5"><b>Pronóstico estacional (CFSv2):</b> pronóstico de Open-Meteo (modelo NOAA CFSv2, ~6 meses, 50 miembros). La dispersión del ensamble es el rango; la radiación se toma de la climatología (CFSv2 no la entrega).</li>
+            <li data-i18n-html="assume.6"><b>Análogo ENSO:</b> para los días futuros promedia solo los años históricos de la fase elegida (Niño/Niña/Neutral), clasificados por el ONI NDJ (NOAA CPC, umbral ±0,5 °C; tabla embebida, no en vivo). Cada año análogo da un punto del rango, y la línea cortada del gráfico de temperatura es el promedio de la fase.</li>
+            <li data-i18n-html="assume.7"><b>Llenado R1→R6:</b> tiempo térmico con <b>base 0 °C</b> desde floración hasta madurez fisiológica (°Cd calibrable). Resume T, radiación y VPD del período de llenado.</li>
+            <li data-i18n-html="assume.8"><b>Secado post-madurez:</b> modelo de <b>Chazarreta et al. (2023)</b>: la humedad del grano decae hacia la humedad de equilibrio Me (Henderson) con el coeficiente kpre (función de radiación y VPD del llenado); la cosecha es a la humedad objetivo. No considera rasgos del híbrido (pericarpio, chalas, etc.). El k se <b>acota al rango calibrado</b> por el paper (0,013–0,067) para no extrapolar.</li>
+            <li data-i18n-html="assume.9"><b>El secado puede dar más rápido que en el campo:</b> la humedad relativa de NASA POWER es de la celda regional (~0,5°) y suele ser <b>más seca que un lote de maíz regado</b>, lo que sube el VPD y acelera el secado respecto a lo observado a campo. Conviene <b>calibrar k</b> con tu experiencia local (o usar el k constante).</li>
+            <li data-i18n-html="assume.10"><b>No</b> incluye estrés hídrico ni de nitrógeno, que en condiciones reales pueden adelantar o atrasar el desarrollo.</li>
+            <li data-i18n-html="assume.11"><b>Heladas:</b> frecuencia empírica sobre todos los años descargados de NASA POWER (tmín abrigo a 2 m). Se evalúan dos ventanas respecto al calendario de la campaña en curso: <b>siembra → siembra +45 d</b> (helada tardía, cultivo joven) y <b>floración → cosecha</b> (helada temprana, llenado y secado). Umbrales: ≤3 °C (meteorológica; el follaje suele estar 2–3 °C más frío que el abrigo) y ≤0 °C (ya con daño agronómico claro). La <b>tmín de NASA POWER es de celda regional</b> (~0,5°) y suaviza mínimos locales: en bajos y vías de aire frío la probabilidad real puede ser mayor.</li>
           </ul>
           <p class="srcline" id="srcline"></p>
         </div>
@@ -312,6 +320,234 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&family=Zilla+Slab:wght@500;600&display=swap">
 <script>
 "use strict";
+/* ===================== i18n ===================== */
+const I18N = {
+  es: {
+    "app.title":"Hojas y Floración en Maíz",
+    "app.h1":"Hojas y Floración en Maíz",
+    "app.sub":"Estima el número total de hojas y la fecha de floración de un híbrido de maíz para la campaña en curso: datos observados de este año (NASA POWER) más una estimación de temperatura para lo que falta, con el submodelo fenológico de CERES-Maize (Kiniry).",
+    "form.site_crop":"Sitio y cultivo",
+    "form.loc":"Localidad (etiqueta)","form.lat":"Latitud","form.lon":"Longitud",
+    "form.mode":"Estimación para los días futuros",
+    "form.mode.cfs":"Pronóstico estacional (CFSv2)",
+    "form.mode.enso":"Análogo ENSO (Niño / Niña)",
+    "form.mode.hint.cfs":"Días transcurridos: observado de este año. Días futuros: pronóstico estacional CFSv2 (~6 meses, 50 miembros).",
+    "form.mode.hint.enso":"Días transcurridos: observado de este año. Días futuros: promedio de años de la fase ENSO elegida.",
+    "form.enso":"Fase ENSO de la campaña",
+    "form.enso.nina":"La Niña","form.enso.nino":"El Niño","form.enso.neutral":"Neutral",
+    "form.enso.hint":"Promedia solo los años históricos de esa fase (ONI NDJ, umbral ±0,5 °C).",
+    "form.sow":"Fecha de siembra","form.mad":"Madurez",
+    "form.mad.short":"Corto (P1≈120)","form.mad.medium":"Medio (P1≈200)","form.mad.long":"Largo (P1≈300)","form.mad.custom":"Personalizado",
+    "form.warm":"Escenario de calentamiento",
+    "form.warm.hint":"Suma esta diferencia a tmáx y tmín (proxy simple de un clima más cálido).",
+    "form.params":"Parámetros del modelo",
+    "form.p1":"P1 (°Cd juvenil)","form.phint":"PHINT (°Cd/hoja)","form.p2":"P2 (días/h)","form.p2o":"P2O (h)",
+    "form.tbase":"Tbase (°C)","form.topt":"Topt (°C)","form.djti":"DJTI (días)","form.pemrg":"Siembra→emerg. (°Cd)",
+    "form.nyears":"Años climatología","form.p5base0":"°Cd R1→R6 (base 0)","form.kmpm":"Humedad a MF (%)","form.target":"Humedad cosecha (%)",
+    "form.kmethod":"Coef. secado k",
+    "form.kmethod.kpre":"kpre — clima del llenado (Chazarreta)","form.kmethod.const":"constante 0,062","form.kmethod.manual":"manual (calibrar)",
+    "form.kman":"k manual","form.calc":"Calcular",
+    "status.initial":"Ingresá el sitio y la fecha de siembra, y presioná <b>Calcular</b>. La app descarga ~20 años de datos diarios de NASA POWER para ese punto.",
+    "status.calc":"Calculando…",
+    "status.dl.power":"Descargando ~{n} años de NASA POWER…",
+    "status.dl.cfs":"Descargando pronóstico estacional (CFSv2)…",
+    "status.run.enso":"Corriendo el modelo con años análogos ENSO…",
+    "err.pick_sow":"Elegí una fecha de siembra.",
+    "err.few_data":"Muy pocos datos devueltos para ese punto.",
+    "err.no_flo":"El ciclo no alcanzó floración en el horizonte con estos parámetros.",
+    "err.no_enso":"No hay años {phase} en el período descargado. Subí los años de climatología.",
+    "err.om_no":"Open-Meteo no devolvió pronóstico para ese punto.",
+    "err.calc":"No se pudo calcular: {msg}",
+    "summary":"Campaña {sow} en <b>{site}</b> ({method}, observado {cov}% del ciclo): <b>{tlno} hojas</b> y floración el <b>{flo}</b> ({days} días).",
+    "summary.anom":" La ventana se estima <b>{sign}{anom} °C</b> vs la climatología.",
+    "summary.covhint":" <b>La siembra es a futuro</b>, así que todo el ciclo es estimado; elegí una fecha de siembra ya transcurrida para usar el dato observado hasta hoy y estimar solo el resto.",
+    "site.fallback":"el sitio",
+    "method.cfs":"pronóstico CFSv2","method.enso":"análogo {phase}",
+    "kpi.tlno":"Nº total de hojas","kpi.flo":"Floración","kpi.days":"Días a floración","kpi.gdd":"°Cd a floración",
+    "kpi.pm":"Madurez fisiológica","kpi.harv":"Cosecha (humedad obj.)","kpi.fill":"Días de llenado","kpi.dry":"Días de secado",
+    "kpi.fr.emerg":"Prob. helada en emergencia","kpi.fr.mf":"Prob. helada en fin de llenado (MF)",
+    "kpi.fr.late":"Riesgo acum. siembra → V6","kpi.fr.early":"Riesgo acum. flor. → cosecha",
+    "u.leaves":"hojas","u.days":"días","u.gdd":"°Cd","u.na":"s/d","u.not_reached":"no alcanz.",
+    "kpi.pm_r":"a {d} d de siembra","kpi.harv_r":"humedad {t}%","kpi.fill_r":"R1→R6","kpi.dry_r":"MF→cosecha",
+    "kpi.harv_oor":"{t}% fuera de horizonte","range":"rango {a} – {b}",
+    "ens.label":"ensamble","ens.analogs":"análogos","fr.n":"n={n} años","fr.r0":"{p} con ≤0 °C · {date}","fr.r0n":"{p} con ≤0 °C · n={n} años","fr.no_mf":"fin de llenado fuera del horizonte",
+    "fillcond":"Llenado: T media <b>{T} °C</b> · Rad <b>{R} MJ/m²</b> · VPD <b>{V} kPa</b>. Coef. de secado k = <b>{k}</b> ({km}).",
+    "fillcond.no":"El ciclo no alcanzó madurez fisiológica dentro del horizonte (revisá °Cd R1→R6 o parámetros).",
+    "km.const":"constante 0,062","km.manual":"manual, calibrado por vos","km.kpre":"kpre: estimado con el clima del llenado, Chazarreta",
+    "frost.note":"Curva: proporción de años con tmín ≤ umbral para cada día del año (media móvil 15 d). La tmín de NASA POWER es de celda regional (~0,5°) y suele ser <b>más suave que en bajos o vías de aire frío</b>: la probabilidad real puede ser mayor. Hitos de esta campaña: siembra {sow}{emerg} · flor. {flo}{mf}{harv}.",
+    "frost.note.emerg":" · emerg. {d}","frost.note.mf":" · MF {d}","frost.note.harv":" · cosecha {d}",
+    "mark.sow":"siembra","mark.emerg":"emerg.","mark.flo":"flor.","mark.mf":"MF","mark.harv":"cosecha",
+    "chart.leaf.h3":"Aparición de hojas y etapas (campaña)",
+    "chart.leaf.cap":"Puntas de hoja acumuladas desde la siembra. La línea punteada marca el nº total de hojas fijado en iniciación de panoja.",
+    "chart.leaf.l1":"Nº de hojas (puntas)","chart.leaf.l2":"Emergencia","chart.leaf.l3":"Iniciación de panoja","chart.leaf.l4":"Floración",
+    "chart.camp.h3":"Temperatura de la campaña — observado vs estimado",
+    "chart.camp.cap":"Tmáx y tmín que usa el modelo: línea sólida donde hay dato real de este año, cortada donde se estima el futuro. El divisor marca el traspaso.",
+    "chart.camp.l1":"Tmáx","chart.camp.l2":"Tmín","chart.camp.l3":"Sólido = observado · cortado = estimación",
+    "chart.dry.h3":"Secado del grano (humedad %)",
+    "chart.dry.cap":"Desde madurez fisiológica (~humedad a MF) hasta la humedad objetivo de cosecha, con el modelo de dry-down de Chazarreta (2023). Sólido = observado, cortado = estimado; la línea punteada tenue es la humedad de equilibrio (Me).",
+    "chart.dry.l1":"Humedad del grano","chart.dry.l2":"Objetivo de cosecha","chart.dry.l3":"Me (equilibrio)",
+    "chart.dist.h3":"Variabilidad interanual",
+    "chart.dist.cap":"Fecha de floración simulada con el clima real de cada año (misma fecha de siembra). Cada punto es un año.",
+    "chart.dist.h3.cfs":"Dispersión del ensamble","chart.dist.cap.cfs":"Fecha de floración simulada con cada miembro del ensamble CFSv2. Cada punto es un miembro.",
+    "chart.dist.h3.enso":"Años análogos — {phase}","chart.dist.cap.enso":"Fecha de floración simulada con cada año {phase} del período. Cada punto es un año análogo.",
+    "chart.clim.h3":"Climatología de temperatura del sitio",
+    "chart.clim.cap":"Promedio diario de tmáx y tmín (NASA POWER, todos los años). La franja sombreada es la ventana siembra→floración de la campaña.",
+    "chart.clim.l1":"Tmáx","chart.clim.l2":"Tmín",
+    "chart.frost.h3":"Probabilidad de heladas por día del año",
+    "chart.frost.cap":"Frecuencia diaria histórica de heladas (NASA POWER, tmín abrigo, media móvil de 15 días). Las líneas verticales marcan los hitos del ciclo: si <b>emergencia</b> o <b>fin de llenado</b> caen en la zona con probabilidad &gt; 0, hay riesgo. Umbrales: <b>≤3 °C</b> (helada meteorológica; follaje suele estar 2–3 °C más frío) y <b>≤0 °C</b> (helada agronómica fuerte).",
+    "chart.frost.l1":"P(tmín ≤ 3 °C)","chart.frost.l2":"P(tmín ≤ 0 °C)","chart.frost.l3":"siembra · emerg.","chart.frost.l4":"flor.","chart.frost.l5":"MF · cosecha",
+    "axis.days_sow":"días desde la siembra","axis.days_sow_flo":"días de siembra a floración","axis.days_pm":"días desde madurez fisiológica","axis.frost":"Probabilidad de helada",
+    "over.cfs":"línea cortada = pronóstico CFSv2","over.enso":"línea cortada = promedio {phase}",
+    "cap.nofill":"No se alcanzó la madurez/secado dentro del horizonte.","cap.short":"Ciclo demasiado corto.","cap.noyr":"Sin años con ciclo completo.","cap.nofr":"Sin datos históricos suficientes.",
+    "camp.left":"◂ datos reales","camp.right":"estimación: {lbl} ▸","camp.all_est":"todo estimado: {lbl}","camp.all_obs":"todo con dato observado",
+    "dist.median":"mediana {d} d","leaf.tlno":"TLNO {v}","dry.harv":"cosecha {v}%",
+    "assume.title":"Supuestos y alcance",
+    "assume.1":"El modelo reproduce el submodelo de número de hojas de CERES-Maize: iniciación de primordios por plastocrono (PHINT·0,5) y aparición por filocrono (PHINT), con la fase inductiva controlada por fotoperíodo.",
+    "assume.2":"Mientras hay ≤10 hojas el ápice está en/bajo el suelo: el tiempo térmico usa <b>temperatura de suelo</b> estimada, por eso el frío temprano reduce el número de hojas.",
+    "assume.3":"<b>Floración ≈ fin de crecimiento foliar</b> (VT–R1), cuando el tiempo térmico desde emergencia alcanza (TLNO+0,5)·PHINT.",
+    "assume.4":"<b>Datos de la campaña en curso:</b> los días ya transcurridos usan el dato observado de este año (NASA POWER, celda ~0,5°, con ~1 semana de atraso). Los días futuros se estiman con el método elegido.",
+    "assume.5":"<b>Pronóstico estacional (CFSv2):</b> pronóstico de Open-Meteo (modelo NOAA CFSv2, ~6 meses, 50 miembros). La dispersión del ensamble es el rango; la radiación se toma de la climatología (CFSv2 no la entrega).",
+    "assume.6":"<b>Análogo ENSO:</b> para los días futuros promedia solo los años históricos de la fase elegida (Niño/Niña/Neutral), clasificados por el ONI NDJ (NOAA CPC, umbral ±0,5 °C; tabla embebida, no en vivo). Cada año análogo da un punto del rango, y la línea cortada del gráfico de temperatura es el promedio de la fase.",
+    "assume.7":"<b>Llenado R1→R6:</b> tiempo térmico con <b>base 0 °C</b> desde floración hasta madurez fisiológica (°Cd calibrable). Resume T, radiación y VPD del período de llenado.",
+    "assume.8":"<b>Secado post-madurez:</b> modelo de <b>Chazarreta et al. (2023)</b>: la humedad del grano decae hacia la humedad de equilibrio Me (Henderson) con el coeficiente kpre (función de radiación y VPD del llenado); la cosecha es a la humedad objetivo. No considera rasgos del híbrido (pericarpio, chalas, etc.). El k se <b>acota al rango calibrado</b> por el paper (0,013–0,067) para no extrapolar.",
+    "assume.9":"<b>El secado puede dar más rápido que en el campo:</b> la humedad relativa de NASA POWER es de la celda regional (~0,5°) y suele ser <b>más seca que un lote de maíz regado</b>, lo que sube el VPD y acelera el secado respecto a lo observado a campo. Conviene <b>calibrar k</b> con tu experiencia local (o usar el k constante).",
+    "assume.10":"<b>No</b> incluye estrés hídrico ni de nitrógeno, que en condiciones reales pueden adelantar o atrasar el desarrollo.",
+    "assume.11":"<b>Heladas:</b> frecuencia empírica sobre todos los años descargados de NASA POWER (tmín abrigo a 2 m). Se evalúan dos ventanas respecto al calendario de la campaña en curso: <b>siembra → siembra +45 d</b> (helada tardía, cultivo joven) y <b>floración → cosecha</b> (helada temprana, llenado y secado). Umbrales: ≤3 °C (meteorológica; el follaje suele estar 2–3 °C más frío que el abrigo) y ≤0 °C (ya con daño agronómico claro). La <b>tmín de NASA POWER es de celda regional</b> (~0,5°) y suaviza mínimos locales: en bajos y vías de aire frío la probabilidad real puede ser mayor.",
+    "src.obs":"Observado + climatología: NASA POWER (AG), celda {lat}, {lon}, hasta {date}.",
+    "src.cfs":" Futuro: Open-Meteo CFSv2 ({a}→{b}, {n} miembros; radiación de la climatología).",
+    "src.enso":" Futuro: promedio de años {phase} (ONI NDJ): {years}.",
+    "src.cov":" Observado cubre {pct}% del ciclo.",
+    "src.warm":" Escenario {sign}{v} °C.",
+    "months":["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"],
+    "months.short":["E","F","M","A","M","J","J","A","S","O","N","D"],
+    "months.lower":["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"],
+  },
+  en: {
+    "app.title":"Corn Leaves and Silking",
+    "app.h1":"Corn Leaves and Silking",
+    "app.sub":"Estimates the total leaf number and silking date of a corn hybrid for the current season: observed data for the year so far (NASA POWER) plus a temperature estimate for the days ahead, with the CERES-Maize (Kiniry) phenology sub-model.",
+    "form.site_crop":"Site and crop",
+    "form.loc":"Location (label)","form.lat":"Latitude","form.lon":"Longitude",
+    "form.mode":"Estimate for the days ahead",
+    "form.mode.cfs":"Seasonal forecast (CFSv2)",
+    "form.mode.enso":"ENSO analog (Niño / Niña)",
+    "form.mode.hint.cfs":"Past days: this year's observed data. Future days: CFSv2 seasonal forecast (~6 months, 50 members).",
+    "form.mode.hint.enso":"Past days: this year's observed data. Future days: average of historical years in the selected ENSO phase.",
+    "form.enso":"ENSO phase of the season",
+    "form.enso.nina":"La Niña","form.enso.nino":"El Niño","form.enso.neutral":"Neutral",
+    "form.enso.hint":"Averages only the historical years of that phase (ONI NDJ, ±0.5 °C threshold).",
+    "form.sow":"Planting date","form.mad":"Maturity",
+    "form.mad.short":"Short (P1≈120)","form.mad.medium":"Medium (P1≈200)","form.mad.long":"Long (P1≈300)","form.mad.custom":"Custom",
+    "form.warm":"Warming scenario",
+    "form.warm.hint":"Adds this offset to tmax and tmin (simple proxy for a warmer climate).",
+    "form.params":"Model parameters",
+    "form.p1":"P1 (°Cd juvenile)","form.phint":"PHINT (°Cd/leaf)","form.p2":"P2 (days/h)","form.p2o":"P2O (h)",
+    "form.tbase":"Tbase (°C)","form.topt":"Topt (°C)","form.djti":"DJTI (days)","form.pemrg":"Sow→emerg. (°Cd)",
+    "form.nyears":"Climatology years","form.p5base0":"°Cd R1→R6 (base 0)","form.kmpm":"Grain moisture at PM (%)","form.target":"Harvest moisture (%)",
+    "form.kmethod":"Drying coef. k",
+    "form.kmethod.kpre":"kpre — grain-fill climate (Chazarreta)","form.kmethod.const":"constant 0.062","form.kmethod.manual":"manual (calibrate)",
+    "form.kman":"manual k","form.calc":"Run",
+    "status.initial":"Enter the site and planting date, then press <b>Run</b>. The app downloads ~20 years of daily NASA POWER data for that point.",
+    "status.calc":"Running…",
+    "status.dl.power":"Downloading ~{n} years from NASA POWER…",
+    "status.dl.cfs":"Downloading seasonal forecast (CFSv2)…",
+    "status.run.enso":"Running the model with ENSO analog years…",
+    "err.pick_sow":"Pick a planting date.",
+    "err.few_data":"Too few data returned for that point.",
+    "err.no_flo":"The cycle did not reach silking within the horizon with these parameters.",
+    "err.no_enso":"No {phase} years in the downloaded period. Increase climatology years.",
+    "err.om_no":"Open-Meteo returned no forecast for that point.",
+    "err.calc":"Could not compute: {msg}",
+    "summary":"Season {sow} at <b>{site}</b> ({method}, observed {cov}% of the cycle): <b>{tlno} leaves</b> and silking on <b>{flo}</b> ({days} days).",
+    "summary.anom":" The window is estimated <b>{sign}{anom} °C</b> vs the climatology.",
+    "summary.covhint":" <b>Planting date is in the future</b>, so the whole cycle is estimated; pick a past planting date to use observed data up to today and estimate only the rest.",
+    "site.fallback":"the site",
+    "method.cfs":"CFSv2 forecast","method.enso":"{phase} analog",
+    "kpi.tlno":"Total leaves","kpi.flo":"Silking","kpi.days":"Days to silking","kpi.gdd":"°Cd to silking",
+    "kpi.pm":"Physiological maturity","kpi.harv":"Harvest (target moisture)","kpi.fill":"Grain-fill days","kpi.dry":"Dry-down days",
+    "kpi.fr.emerg":"Frost prob. at emergence","kpi.fr.mf":"Frost prob. at end of grain fill (PM)",
+    "kpi.fr.late":"Cum. risk sowing → V6","kpi.fr.early":"Cum. risk silking → harvest",
+    "u.leaves":"leaves","u.days":"days","u.gdd":"°Cd","u.na":"n/a","u.not_reached":"not reached",
+    "kpi.pm_r":"{d} d from sowing","kpi.harv_r":"moisture {t}%","kpi.fill_r":"R1→R6","kpi.dry_r":"PM→harvest",
+    "kpi.harv_oor":"{t}% out of horizon","range":"range {a} – {b}",
+    "ens.label":"ensemble","ens.analogs":"analogs","fr.n":"n={n} years","fr.r0":"{p} with ≤0 °C · {date}","fr.r0n":"{p} with ≤0 °C · n={n} years","fr.no_mf":"end of grain fill out of horizon",
+    "fillcond":"Grain fill: mean T <b>{T} °C</b> · Rad <b>{R} MJ/m²</b> · VPD <b>{V} kPa</b>. Drying coef. k = <b>{k}</b> ({km}).",
+    "fillcond.no":"The cycle did not reach physiological maturity within the horizon (check °Cd R1→R6 or parameters).",
+    "km.const":"constant 0.062","km.manual":"manual, your calibration","km.kpre":"kpre: estimated from grain-fill climate, Chazarreta",
+    "frost.note":"Curve: share of years with tmin ≤ threshold for each day of the year (15-day moving average). NASA POWER tmin is a regional-cell value (~0.5°) and tends to be <b>milder than in low spots or cold-air drainage areas</b>: actual risk may be higher. Milestones this season: sowing {sow}{emerg} · silking {flo}{mf}{harv}.",
+    "frost.note.emerg":" · emerg. {d}","frost.note.mf":" · PM {d}","frost.note.harv":" · harvest {d}",
+    "mark.sow":"sow","mark.emerg":"emerg.","mark.flo":"silk","mark.mf":"PM","mark.harv":"harvest",
+    "chart.leaf.h3":"Leaf appearance and stages (season)",
+    "chart.leaf.cap":"Accumulated leaf tips from sowing. The dotted line marks the total leaf number fixed at tassel initiation.",
+    "chart.leaf.l1":"Leaf number (tips)","chart.leaf.l2":"Emergence","chart.leaf.l3":"Tassel initiation","chart.leaf.l4":"Silking",
+    "chart.camp.h3":"Season temperature — observed vs estimated",
+    "chart.camp.cap":"Tmax and tmin used by the model: solid line where there is this year's observed data, dashed where the future is estimated. The divider marks the transition.",
+    "chart.camp.l1":"Tmax","chart.camp.l2":"Tmin","chart.camp.l3":"Solid = observed · dashed = estimated",
+    "chart.dry.h3":"Grain dry-down (moisture %)",
+    "chart.dry.cap":"From physiological maturity (~moisture at PM) to the target harvest moisture, using the Chazarreta et al. (2023) dry-down model. Solid = observed, dashed = estimated; the faint dotted line is the equilibrium moisture (Me).",
+    "chart.dry.l1":"Grain moisture","chart.dry.l2":"Harvest target","chart.dry.l3":"Me (equilibrium)",
+    "chart.dist.h3":"Inter-annual variability",
+    "chart.dist.cap":"Silking date simulated with each year's actual weather (same planting date). Each point is one year.",
+    "chart.dist.h3.cfs":"Ensemble dispersion","chart.dist.cap.cfs":"Silking date simulated with each CFSv2 ensemble member. Each point is one member.",
+    "chart.dist.h3.enso":"Analog years — {phase}","chart.dist.cap.enso":"Silking date simulated with each {phase} year of the period. Each point is one analog year.",
+    "chart.clim.h3":"Site temperature climatology",
+    "chart.clim.cap":"Daily mean of tmax and tmin (NASA POWER, all years). The shaded band is the sowing→silking window of this season.",
+    "chart.clim.l1":"Tmax","chart.clim.l2":"Tmin",
+    "chart.frost.h3":"Frost probability by day of year",
+    "chart.frost.cap":"Historical daily frost frequency (NASA POWER, screen-height tmin, 15-day moving average). Vertical lines mark the crop milestones: if <b>emergence</b> or <b>end of grain fill</b> fall in the zone with probability &gt; 0, there is risk. Thresholds: <b>≤3 °C</b> (meteorological frost; canopy is usually 2–3 °C colder) and <b>≤0 °C</b> (hard agronomic frost).",
+    "chart.frost.l1":"P(tmin ≤ 3 °C)","chart.frost.l2":"P(tmin ≤ 0 °C)","chart.frost.l3":"sowing · emerg.","chart.frost.l4":"silking","chart.frost.l5":"PM · harvest",
+    "axis.days_sow":"days from sowing","axis.days_sow_flo":"days from sowing to silking","axis.days_pm":"days from physiological maturity","axis.frost":"Frost probability",
+    "over.cfs":"dashed line = CFSv2 forecast","over.enso":"dashed line = {phase} average",
+    "cap.nofill":"Maturity/dry-down not reached within the horizon.","cap.short":"Cycle too short.","cap.noyr":"No years with complete cycle.","cap.nofr":"Not enough historical data.",
+    "camp.left":"◂ observed","camp.right":"estimate: {lbl} ▸","camp.all_est":"all estimated: {lbl}","camp.all_obs":"all observed",
+    "dist.median":"median {d} d","leaf.tlno":"TLNO {v}","dry.harv":"harvest {v}%",
+    "assume.title":"Assumptions and scope",
+    "assume.1":"The model reproduces CERES-Maize's leaf-number sub-model: primordia initiation by plastochron (PHINT·0.5) and appearance by phyllochron (PHINT), with the inductive phase controlled by photoperiod.",
+    "assume.2":"While ≤10 leaves the apex is at or below the soil surface: thermal time uses an estimated <b>soil temperature</b>, which is why early cold reduces leaf number.",
+    "assume.3":"<b>Silking ≈ end of leaf growth</b> (VT–R1), when thermal time from emergence reaches (TLNO+0.5)·PHINT.",
+    "assume.4":"<b>Current-season data:</b> past days use this year's observed data (NASA POWER, ~0.5° cell, ~1-week lag). Future days are estimated with the chosen method.",
+    "assume.5":"<b>Seasonal forecast (CFSv2):</b> Open-Meteo forecast (NOAA CFSv2 model, ~6 months, 50 members). Ensemble spread is the range; radiation is taken from the climatology (CFSv2 does not provide it).",
+    "assume.6":"<b>ENSO analog:</b> for future days, averages only the historical years of the chosen phase (Niño/Niña/Neutral), classified by the NDJ ONI (NOAA CPC, ±0.5 °C threshold; embedded table, not live). Each analog year is one point of the range, and the dashed line in the temperature chart is the phase average.",
+    "assume.7":"<b>Grain fill R1→R6:</b> thermal time with <b>base 0 °C</b> from silking to physiological maturity (calibrable °Cd). Summarizes T, radiation and VPD during grain fill.",
+    "assume.8":"<b>Post-maturity dry-down:</b> <b>Chazarreta et al. (2023)</b> model: grain moisture decays toward the equilibrium moisture Me (Henderson) with the kpre coefficient (function of grain-fill radiation and VPD); harvest is at the target moisture. Does not consider hybrid traits (pericarp, husks, etc.). k is <b>bounded to the paper's calibrated range</b> (0.013–0.067) to avoid extrapolation.",
+    "assume.9":"<b>Dry-down may run faster than in the field:</b> NASA POWER relative humidity is a regional-cell value (~0.5°) and tends to be <b>drier than an irrigated corn field</b>, which raises VPD and speeds dry-down relative to field observations. Better to <b>calibrate k</b> with your local experience (or use constant k).",
+    "assume.10":"<b>Does not</b> include water or nitrogen stress, which under real conditions can advance or delay development.",
+    "assume.11":"<b>Frost:</b> empirical frequency over all downloaded NASA POWER years (screen-height tmin at 2 m). Two windows are evaluated against the current-season calendar: <b>sowing → sowing +45 d</b> (late frost, young crop) and <b>silking → harvest</b> (early frost, grain fill and dry-down). Thresholds: ≤3 °C (meteorological; the canopy is usually 2–3 °C colder than the screen) and ≤0 °C (clear agronomic damage). NASA POWER's <b>tmin is a regional-cell value</b> (~0.5°) and smooths local minima: in low spots and cold-air drainage areas actual risk may be higher.",
+    "src.obs":"Observed + climatology: NASA POWER (AG), cell {lat}, {lon}, through {date}.",
+    "src.cfs":" Future: Open-Meteo CFSv2 ({a}→{b}, {n} members; radiation from climatology).",
+    "src.enso":" Future: average of {phase} years (ONI NDJ): {years}.",
+    "src.cov":" Observed covers {pct}% of the cycle.",
+    "src.warm":" Scenario {sign}{v} °C.",
+    "months":["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],
+    "months.short":["J","F","M","A","M","J","J","A","S","O","N","D"],
+    "months.lower":["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],
+  }
+};
+let LANG = (function(){try{const v=localStorage.getItem('mfLang'); return (v==='en'||v==='es')?v:'es';}catch(_){return 'es';}})();
+function tt(key, params){
+  let s = (I18N[LANG] && I18N[LANG][key]) || (I18N.es[key]) || key;
+  if(params) for(const k in params) s = s.replaceAll('{'+k+'}', String(params[k]));
+  return s;
+}
+function PHN(phase){
+  const m = {es:{nina:"La Niña",nino:"El Niño",neutral:"Neutral"}, en:{nina:"La Niña",nino:"El Niño",neutral:"Neutral"}};
+  return (m[LANG]||m.es)[phase];
+}
+function applyI18n(){
+  document.title = tt("app.title");
+  document.documentElement.setAttribute('lang', LANG);
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    el.textContent = tt(el.getAttribute('data-i18n'));
+  });
+  document.querySelectorAll('[data-i18n-html]').forEach(el=>{
+    el.innerHTML = tt(el.getAttribute('data-i18n-html'));
+  });
+  // toggle aria-pressed
+  const es=document.getElementById('lang_es'), en=document.getElementById('lang_en');
+  if(es) es.setAttribute('aria-pressed', LANG==='es');
+  if(en) en.setAttribute('aria-pressed', LANG==='en');
+}
+
 /* ===================== MODELO CERES-Maize (Kiniry) portado a JS ===================== */
 
 // Tiempo térmico diario (DTT), método CERES-Maize. Fiel a MZ_PHENOL.for.
@@ -431,7 +667,7 @@ async function fetchSeasonal(lat,lon){
   const u=`https://seasonal-api.open-meteo.com/v1/seasonal?latitude=${lat}&longitude=${lon}&daily=temperature_2m_max,temperature_2m_min`;
   const r=await fetch(u); if(!r.ok) throw new Error("Open-Meteo respondió "+r.status);
   const j=await r.json();
-  if(!j||!j.daily) throw new Error("Open-Meteo no devolvió pronóstico para ese punto.");
+  if(!j||!j.daily) throw new Error(tt("err.om_no"));
   const D=j.daily, times=D.time;
   const memNums=[];
   for(const k in D){const m=k.match(/^temperature_2m_max_member(\d+)$/); if(m) memNums.push(m[1]);}
@@ -504,13 +740,13 @@ function chartLeaf(host, sim){
     const t=el("text",{x:x,y:H-m.b+18,"text-anchor":"middle","font-size":11,fill:css('--muted')});t.textContent=d;svg.appendChild(t);
   }
   const tx=el("text",{x:(m.l+W-m.r)/2,y:H-4,"text-anchor":"middle","font-size":11.5,fill:css('--muted')});
-  tx.textContent="días desde la siembra";svg.appendChild(tx);
+  tx.textContent=tt("axis.days_sow");svg.appendChild(tx);
   // línea TLNO
   if(sim.TLNO!==null){
     const y=Y(sim.TLNO);
     svg.appendChild(el("line",{x1:m.l,y1:y,x2:W-m.r,y2:y,stroke:css('--crop'),"stroke-dasharray":"5 4",opacity:.7}));
     const t=el("text",{x:W-m.r,y:y-6,"text-anchor":"end","font-size":11,fill:css('--crop'),"font-weight":600});
-    t.textContent="TLNO "+sim.TLNO.toFixed(1);svg.appendChild(t);
+    t.textContent=tt("leaf.tlno",{v:sim.TLNO.toFixed(1)});svg.appendChild(t);
   }
   // curva hojas
   let dpath="";
@@ -532,7 +768,7 @@ function chartLeaf(host, sim){
 function chartDist(host, years){
   host.innerHTML="";
   const vals=years.filter(y=>y.floD!==null).map(y=>y.floD);
-  if(!vals.length){host.innerHTML='<p class="cap">Sin años con ciclo completo.</p>';return;}
+  if(!vals.length){host.innerHTML='<p class="cap">'+tt("cap.noyr")+'</p>';return;}
   const W=700,H=140,m={l:46,r:16,t:16,b:38};
   const svg=el("svg",{viewBox:`0 0 ${W} ${H}`});
   const mn=Math.min(...vals),mx=Math.max(...vals),pad=Math.max(3,(mx-mn)*0.08);
@@ -557,9 +793,9 @@ function chartDist(host, years){
   // mediana
   svg.appendChild(el("line",{x1:X(med),y1:m.t,x2:X(med),y2:H-m.b,stroke:css('--danger'),"stroke-width":2}));
   const t=el("text",{x:X(med),y:m.t-2,"text-anchor":"middle","font-size":11,fill:css('--danger'),"font-weight":600});
-  t.textContent="mediana "+med+" d";svg.appendChild(t);
+  t.textContent=tt("dist.median",{d:med});svg.appendChild(t);
   const tx=el("text",{x:(m.l+W-m.r)/2,y:H-3,"text-anchor":"middle","font-size":11.5,fill:css('--muted')});
-  tx.textContent="días de siembra a floración";svg.appendChild(tx);
+  tx.textContent=tt("axis.days_sow_flo");svg.appendChild(tx);
   host.appendChild(svg);
 }
 
@@ -588,7 +824,7 @@ function chartClim(host, clim, lat, floWindow, overlay){
     svg.appendChild(el("line",{x1:m.l,y1:y,x2:W-m.r,y2:y,stroke:css('--line'),"stroke-dasharray":"2 4",opacity:.6}));
     const t=el("text",{x:m.l-6,y:y+4,"text-anchor":"end","font-size":11,fill:css('--muted')});t.textContent=v;svg.appendChild(t);
   }
-  const months=["E","F","M","A","M","J","J","A","S","O","N","D"];
+  const months=I18N[LANG]["months.short"];
   for(let mo=0;mo<12;mo++){
     const doy=doyOf(new Date(Date.UTC(2023,mo,1)));
     const t=el("text",{x:X(doy),y:H-m.b+18,"text-anchor":"start","font-size":11,fill:css('--muted')});t.textContent=months[mo];svg.appendChild(t);
@@ -614,7 +850,7 @@ function chartClim(host, clim, lat, floWindow, overlay){
 // Temperatura de la campaña: tramo observado (sólido) vs estimado (cortado). bIdx = primer día estimado.
 function chartCampaign(host, tr, bIdx, estLabel){
   host.innerHTML="";
-  const n=tr.length; if(n<2){host.innerHTML='<p class="cap">Ciclo demasiado corto.</p>';return;}
+  const n=tr.length; if(n<2){host.innerHTML='<p class="cap">'+tt("cap.short")+'</p>';return;}
   const W=700,H=280,m={l:42,r:16,t:18,b:40};
   const svg=el("svg",{viewBox:`0 0 ${W} ${H}`});
   const allT=[]; tr.forEach(d=>{allT.push(d.tmax,d.tmin);});
@@ -629,7 +865,7 @@ function chartCampaign(host, tr, bIdx, estLabel){
   const step=Math.max(10,Math.round(n/8/10)*10);
   for(let i=0;i<n;i+=step){const x=X(i);const t=el("text",{x:x,y:H-m.b+18,"text-anchor":"middle","font-size":11,fill:css('--muted')});t.textContent=i;svg.appendChild(t);}
   const tx=el("text",{x:(m.l+W-m.r)/2,y:H-4,"text-anchor":"middle","font-size":11.5,fill:css('--muted')});
-  tx.textContent="días desde la siembra";svg.appendChild(tx);
+  tx.textContent=tt("axis.days_sow");svg.appendChild(tx);
   function seg(key,color,from,to,dash){let pp="";for(let i=from;i<=to;i++){if(i<0||i>=n)continue;pp+=(i===from?"M":"L")+X(i).toFixed(1)+" "+Y(tr[i][key]).toFixed(1)+" ";}
     const a={d:pp,fill:"none",stroke:color,"stroke-width":2.2}; if(dash)a["stroke-dasharray"]="5 3"; svg.appendChild(el("path",a));}
   const lastObsI=bIdx-1;
@@ -638,10 +874,10 @@ function chartCampaign(host, tr, bIdx, estLabel){
     if(bIdx<n) seg(key,color,Math.max(lastObsI,0),n-1,true);});
   if(bIdx>0 && bIdx<n){const x=X(bIdx);
     svg.appendChild(el("line",{x1:x,y1:m.t,x2:x,y2:H-m.b,stroke:css('--fg'),"stroke-width":1.3,"stroke-dasharray":"3 3",opacity:.55}));
-    const t1=el("text",{x:x-5,y:m.t+10,"text-anchor":"end","font-size":10.5,fill:css('--muted')});t1.textContent="◂ datos reales";svg.appendChild(t1);
-    const t2=el("text",{x:x+5,y:m.t+10,"text-anchor":"start","font-size":10.5,fill:css('--maize'),"font-weight":600});t2.textContent="estimación: "+estLabel+" ▸";svg.appendChild(t2);}
+    const t1=el("text",{x:x-5,y:m.t+10,"text-anchor":"end","font-size":10.5,fill:css('--muted')});t1.textContent=tt("camp.left");svg.appendChild(t1);
+    const t2=el("text",{x:x+5,y:m.t+10,"text-anchor":"start","font-size":10.5,fill:css('--maize'),"font-weight":600});t2.textContent=tt("camp.right",{lbl:estLabel});svg.appendChild(t2);}
   else {const t2=el("text",{x:(m.l+W-m.r)/2,y:m.t+10,"text-anchor":"middle","font-size":10.5,fill:css('--maize'),"font-weight":600});
-    t2.textContent=bIdx<=0?("todo estimado: "+estLabel):"todo con dato observado";svg.appendChild(t2);}
+    t2.textContent=bIdx<=0?tt("camp.all_est",{lbl:estLabel}):tt("camp.all_obs");svg.appendChild(t2);}
   host.appendChild(svg);
 }
 
@@ -690,7 +926,7 @@ function fillingDrydown(ser, floD, warm, pr){
 // Gráfico de secado del grano: humedad (%) desde madurez fisiológica; sólido=observado, cortado=estimado.
 function chartDrydown(host, tr, target){
   host.innerHTML="";
-  if(!tr||tr.length<2){host.innerHTML='<p class="cap">No se alcanzó la madurez/secado dentro del horizonte.</p>';return;}
+  if(!tr||tr.length<2){host.innerHTML='<p class="cap">'+tt("cap.nofill")+'</p>';return;}
   const n=tr.length,W=700,H=280,m={l:42,r:16,t:16,b:40};
   const svg=el("svg",{viewBox:`0 0 ${W} ${H}`});
   const kms=tr.map(d=>d.km), mes=tr.map(d=>d.me).filter(v=>v!=null);
@@ -706,11 +942,11 @@ function chartDrydown(host, tr, target){
   for(let x=0;x<=xmax;x+=step){const xi=m.l+(x/xmax)*(W-m.l-m.r);
     const t=el("text",{x:xi,y:H-m.b+18,"text-anchor":"middle","font-size":11,fill:css('--muted')});t.textContent=x;svg.appendChild(t);}
   const tx=el("text",{x:(m.l+W-m.r)/2,y:H-4,"text-anchor":"middle","font-size":11.5,fill:css('--muted')});
-  tx.textContent="días desde madurez fisiológica";svg.appendChild(tx);
+  tx.textContent=tt("axis.days_pm");svg.appendChild(tx);
   // objetivo de cosecha
   svg.appendChild(el("line",{x1:m.l,y1:Y(target),x2:W-m.r,y2:Y(target),stroke:css('--crop'),"stroke-dasharray":"5 4",opacity:.8}));
   const tg=el("text",{x:W-m.r,y:Y(target)-5,"text-anchor":"end","font-size":11,fill:css('--crop'),"font-weight":600});
-  tg.textContent="cosecha "+target+"%";svg.appendChild(tg);
+  tg.textContent=tt("dry.harv",{v:target});svg.appendChild(tg);
   // Me (tenue)
   let pMe="";let started=false;
   tr.forEach((d,i)=>{if(d.me==null)return;pMe+=(started?"L":"M")+X(i).toFixed(1)+" "+Y(d.me).toFixed(1)+" ";started=true;});
@@ -795,7 +1031,7 @@ function windowFrostRisk(obs, sowDate, fromOff, toOff){
 // markers: [{doy, color, label, dash}]
 function chartFrostDoy(host, fp, markers){
   host.innerHTML="";
-  if(!fp||!fp.smooth){host.innerHTML='<p class="cap">Sin datos históricos suficientes.</p>';return;}
+  if(!fp||!fp.smooth){host.innerHTML='<p class="cap">'+tt("cap.nofr")+'</p>';return;}
   const W=760,H=260,m={l:52,r:16,t:16,b:40};
   const svg=el("svg",{viewBox:`0 0 ${W} ${H}`});
   const sm=fp.smooth;
@@ -814,7 +1050,7 @@ function chartFrostDoy(host, fp, markers){
     t.textContent=Math.round(v*100)+"%"; svg.appendChild(t);
   }
   // ticks X por mes
-  const months=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+  const months=I18N[LANG]["months.lower"];
   for(let mo=0;mo<12;mo++){
     const doy=Math.floor((Date.UTC(2023,mo,1)-Date.UTC(2023,0,0))/864e5);
     const x=X(doy);
@@ -824,7 +1060,7 @@ function chartFrostDoy(host, fp, markers){
   }
   // eje Y label
   const yl=el("text",{x:14,y:(m.t+H-m.b)/2,"text-anchor":"middle","font-size":11,fill:css('--muted'),transform:`rotate(-90 14 ${(m.t+H-m.b)/2})`});
-  yl.textContent="Probabilidad de helada"; svg.appendChild(yl);
+  yl.textContent=tt("axis.frost"); svg.appendChild(yl);
   // áreas: primero ≤3 (más amplia), luego ≤0 encima
   function area(key,color,fillOp){
     let p="M "+X(1)+" "+Y(0);
@@ -882,28 +1118,26 @@ $("kmethod").addEventListener("change",()=>{$("kmanfield").hidden = $("kmethod")
 $("mode").addEventListener("change",()=>{
   const m=$("mode").value;
   $("ensofield").hidden = m!=="enso";
-  $("modehint").textContent = m==="enso"
-    ? "Días transcurridos: observado de este año. Días futuros: promedio de años de la fase ENSO elegida."
-    : "Días transcurridos: observado de este año. Días futuros: pronóstico estacional CFSv2 (~6 meses, 50 miembros).";
+  $("modehint").textContent = tt(m==="enso" ? "form.mode.hint.enso" : "form.mode.hint.cfs");
 });
 
-const MESES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
-function fechaStr(d){return d.getUTCDate()+" "+MESES[d.getUTCMonth()];}
+function MESES(){return I18N[LANG]["months"];}
+function fechaStr(d){return d.getUTCDate()+" "+MESES()[d.getUTCMonth()];}
 
 $("form").addEventListener("submit",async(ev)=>{
   ev.preventDefault();
   const lat=+$("lat").value, lon=+$("lon").value, nYears=Math.round(+$("nyears").value);
   const warm=+$("warm").value;
   const sowVal=$("sow").value;
-  if(!sowVal){setStatus("Elegí una fecha de siembra.",true);return;}
+  if(!sowVal){setStatus(tt("err.pick_sow"),true);return;}
   const [sy,sm,sd]=sowVal.split("-").map(Number);
-  const go=$("go");go.disabled=true;go.textContent="Calculando…";
+  const go=$("go");go.disabled=true;go.textContent=tt("status.calc");
 
   try{
     if(!CACHE||CACHE.lat!==lat||CACHE.lon!==lon||CACHE.nYears!==nYears){
-      setStatus('<span class="spin"></span>Descargando ~'+nYears+' años de NASA POWER…');
+      setStatus('<span class="spin"></span>'+tt("status.dl.power",{n:nYears}));
       const data=await fetchPower(lat,lon,nYears);
-      if(Object.keys(data.obs).length<300) throw new Error("Muy pocos datos devueltos para ese punto.");
+      if(Object.keys(data.obs).length<300) throw new Error(tt("err.few_data"));
       CACHE={lat,lon,nYears,obs:data.obs,clim:climatology(data.obs),meta:data};
     }
     const p=params();
@@ -922,16 +1156,15 @@ $("form").addEventListener("submit",async(ev)=>{
     const campaign=future=>d=>{const k=fmt(d); if(obs[k]&&k<=lastObs) return obs[k]; return future(d);};
 
     let central, band=[], bandLabel, anom=null, analogYears=[], overlay=null, centralSrc=null;
-    const PHN={nina:"La Niña",nino:"El Niño",neutral:"Neutral"};
 
     if(method==="cfs"){
-      setStatus('<span class="spin"></span>Descargando pronóstico estacional (CFSv2)…');
+      setStatus('<span class="spin"></span>'+tt("status.dl.cfs"));
       if(!SEASONAL||SEASONAL.lat!==lat||SEASONAL.lon!==lon) SEASONAL=await fetchSeasonal(lat,lon);
       const fc=SEASONAL;
       const futMean=d=>{const cl=climSource(d),f=fc.mean[fmt(d)];
         return {tmax:f?f.tmax:(cl?cl.tmax:0),tmin:f?f.tmin:(cl?cl.tmin:0),srad:cl?cl.srad:15,rh:cl?cl.rh:70};};
       centralSrc=campaign(futMean); central=simular(buildSeries(startRef,HORIZON,centralSrc,lat),p,warm);
-      if(central.floD===null) throw new Error("El ciclo no alcanzó floración en el horizonte con estos parámetros.");
+      if(central.floD===null) throw new Error(tt("err.no_flo"));
       let aS=0,aN=0;
       for(let i=0;i<=central.floD;i++){const d=new Date(startRef.getTime()+i*864e5),f=fc.mean[fmt(d)],cl=climSource(d);
         if(f&&cl){aS+=((f.tmax+f.tmin)/2)-((cl.tmax+cl.tmin)/2);aN++;}}
@@ -941,20 +1174,20 @@ $("form").addEventListener("submit",async(ev)=>{
           return {tmax:f?f.tmax:(cl?cl.tmax:0),tmin:f?f.tmin:(cl?cl.tmin:0),srad:cl?cl.srad:15,rh:cl?cl.rh:70};};
         const r=simular(buildSeries(startRef,HORIZON,campaign(fut),lat),p,warm);
         band.push({floD:r.floD,TLNO:r.TLNO,gdd:r.gddFlo});}
-      bandLabel="ensamble";
-      overlay={data:[],label:"línea cortada = pronóstico CFSv2"};
+      bandLabel=tt("ens.label");
+      overlay={data:[],label:tt("over.cfs")};
       for(const k in fc.mean){const d=new Date(Date.UTC(+k.slice(0,4),+k.slice(4,6)-1,+k.slice(6,8)));
         overlay.data.push({doy:doyOf(d),tmax:fc.mean[k].tmax,tmin:fc.mean[k].tmin});}
       overlay.data.sort((a,b)=>a.doy-b.doy);
     } else {
-      setStatus('<span class="spin"></span>Corriendo el modelo con años análogos ENSO…');
+      setStatus('<span class="spin"></span>'+tt("status.run.enso"));
       for(let Y=CACHE.meta.startY;Y<=CACHE.meta.endY-1;Y++){ if(ensoPhaseOf(Y)===phase) analogYears.push(Y); }
-      if(!analogYears.length) throw new Error("No hay años "+PHN[phase]+" en el período descargado. Subí los años de climatología.");
+      if(!analogYears.length) throw new Error(tt("err.no_enso",{phase:PHN(phase)}));
       const futMean=d=>{const key=String(mmdd(d)).padStart(4,"0");let tx=0,tn=0,sr=0,rhs=0,n=0;
         for(const y of analogYears){const o=obs[`${y}${key}`]; if(o){tx+=o.tmax;tn+=o.tmin;sr+=o.srad;rhs+=(o.rh==null?70:o.rh);n++;}}
         if(!n){const cl=climSource(d);return cl||{tmax:0,tmin:0,srad:15,rh:70};} return {tmax:tx/n,tmin:tn/n,srad:sr/n,rh:rhs/n};};
       centralSrc=campaign(futMean); central=simular(buildSeries(startRef,HORIZON,centralSrc,lat),p,warm);
-      if(central.floD===null) throw new Error("El ciclo no alcanzó floración en el horizonte con estos parámetros.");
+      if(central.floD===null) throw new Error(tt("err.no_flo"));
       let aS=0,aN=0;
       for(let i=0;i<=central.floD;i++){const d=new Date(startRef.getTime()+i*864e5),cl=climSource(d),fm=futMean(d);
         if(cl){aS+=((fm.tmax+fm.tmin)/2)-((cl.tmax+cl.tmin)/2);aN++;}}
@@ -963,8 +1196,8 @@ $("form").addEventListener("submit",async(ev)=>{
         const fut=d=>{const o=obs[`${y}${String(mmdd(d)).padStart(4,"0")}`]; if(o)return o; const cl=climSource(d);return cl||{tmax:0,tmin:0,srad:15,rh:70};};
         const r=simular(buildSeries(startRef,HORIZON,campaign(fut),lat),p,warm);
         band.push({year:y,floD:r.floD,TLNO:r.TLNO,gdd:r.gddFlo});}
-      bandLabel="análogos";
-      overlay={data:[],label:`línea cortada = promedio ${PHN[phase]}`};
+      bandLabel=tt("ens.analogs");
+      overlay={data:[],label:tt("over.enso",{phase:PHN(phase)})};
       for(let doy=1;doy<=365;doy++){const v=futMean(new Date(Date.UTC(2023,0,doy)));overlay.data.push({doy,tmax:v.tmax,tmin:v.tmin});}
     }
 
@@ -982,39 +1215,40 @@ $("form").addEventListener("submit",async(ev)=>{
     const tlnos=band.filter(y=>y.TLNO!==null).map(y=>y.TLNO).sort((a,b)=>a-b);
     const flos=band.filter(y=>y.floD!==null).map(y=>y.floD).sort((a,b)=>a-b);
     const gdds=band.filter(y=>y.gdd!==null).map(y=>y.gdd).sort((a,b)=>a-b);
-    const rng=a=>a.length?`rango ${a[0]} – ${a[a.length-1]}`:"";
-    const rngT=a=>a.length?`${a[0].toFixed(1)} – ${a[a.length-1].toFixed(1)}`:"";
-    $("k_tlno").innerHTML=central.TLNO.toFixed(1)+' <small>hojas</small>';
+    const rng=a=>a.length?tt("range",{a:a[0],b:a[a.length-1]}):"";
+    const rngT=a=>a.length?tt("range",{a:a[0].toFixed(1),b:a[a.length-1].toFixed(1)}):"";
+    $("k_tlno").innerHTML=central.TLNO.toFixed(1)+' <small>'+tt("u.leaves")+'</small>';
     $("k_tlno_r").textContent=tlnos.length?(bandLabel+": "+rngT(tlnos)):"";
     $("k_flo").textContent=fechaStr(floDate);
     const floRange=flos.length?`${fechaStr(new Date(startRef.getTime()+flos[0]*864e5))} – ${fechaStr(new Date(startRef.getTime()+flos[flos.length-1]*864e5))}`:"";
     $("k_flo_r").textContent=floRange?(bandLabel+": "+floRange):"";
-    $("k_days").innerHTML=central.floD+' <small>días</small>';
+    $("k_days").innerHTML=central.floD+' <small>'+tt("u.days")+'</small>';
     $("k_days_r").textContent=rng(flos);
-    $("k_gdd").innerHTML=central.gddFlo+' <small>°Cd</small>';
+    $("k_gdd").innerHTML=central.gddFlo+' <small>'+tt("u.gdd")+'</small>';
     $("k_gdd_r").textContent=rng(gdds);
 
     // KPIs de llenado y secado
     if(fd.pmIdx!=null){
       const pmDate=serC[fd.pmIdx].date;
       $("k_pm").textContent=fechaStr(pmDate);
-      $("k_pm_r").textContent=`a ${fd.pmIdx} d de siembra`;
-      $("k_fill").innerHTML=fd.fillDays+' <small>días</small>';
-      $("k_fill_r").textContent=`R1→R6`;
+      $("k_pm_r").textContent=tt("kpi.pm_r",{d:fd.pmIdx});
+      $("k_fill").innerHTML=fd.fillDays+' <small>'+tt("u.days")+'</small>';
+      $("k_fill_r").textContent=tt("kpi.fill_r");
       if(fd.harvestIdx!=null){
         $("k_harv").textContent=fechaStr(serC[fd.harvestIdx].date);
-        $("k_harv_r").textContent=`humedad ${p.target}%`;
-        $("k_dry").innerHTML=fd.dryDays+' <small>días</small>';
-        $("k_dry_r").textContent=`MF→cosecha`;
+        $("k_harv_r").textContent=tt("kpi.harv_r",{t:p.target});
+        $("k_dry").innerHTML=fd.dryDays+' <small>'+tt("u.days")+'</small>';
+        $("k_dry_r").textContent=tt("kpi.dry_r");
       } else {
-        $("k_harv").textContent="no alcanz."; $("k_harv_r").textContent=`${p.target}% fuera de horizonte`;
+        $("k_harv").textContent=tt("u.not_reached"); $("k_harv_r").textContent=tt("kpi.harv_oor",{t:p.target});
         $("k_dry").textContent="–"; $("k_dry_r").textContent="";
       }
-      $("fill_cond").innerHTML=`Llenado: T media <b>${fd.fillT.toFixed(1)} °C</b> · Rad <b>${fd.fillSR.toFixed(1)} MJ/m²</b> · VPD <b>${fd.fillVPD.toFixed(2)} kPa</b>. Coef. de secado k = <b>${fd.k.toFixed(4)}</b> (${p.kmethod==='const'?'constante 0,062':p.kmethod==='manual'?'manual, calibrado por vos':'kpre: estimado con el clima del llenado, Chazarreta'}).`;
+      const kmLabel = p.kmethod==='const'?tt("km.const"):p.kmethod==='manual'?tt("km.manual"):tt("km.kpre");
+      $("fill_cond").innerHTML=tt("fillcond",{T:fd.fillT.toFixed(1),R:fd.fillSR.toFixed(1),V:fd.fillVPD.toFixed(2),k:fd.k.toFixed(4),km:kmLabel});
     } else {
       ["k_pm","k_harv","k_fill","k_dry"].forEach(id=>$(id).textContent="–");
       ["k_pm_r","k_harv_r","k_fill_r","k_dry_r"].forEach(id=>$(id).textContent="");
-      $("fill_cond").textContent="El ciclo no alcanzó madurez fisiológica dentro del horizonte (revisá °Cd R1→R6 o parámetros).";
+      $("fill_cond").textContent=tt("fillcond.no");
     }
 
     // Traza de la campaña: observado (sólido) vs estimado (cortado)
@@ -1025,7 +1259,7 @@ $("form").addEventListener("submit",async(ev)=>{
       const v=centralSrc(d); campaignTrace.push({tmax:v.tmax,tmin:v.tmin,observed:ob});
     }
     if(bIdx===null) bIdx=central.floD+1;
-    const estLabel = method==="cfs" ? "pronóstico CFSv2" : `promedio ${PHN[phase]}`;
+    const estLabel = method==="cfs" ? tt("method.cfs") : tt("method.enso",{phase:PHN(phase)});
 
     // Gráficos
     chartLeaf($("chart_leaf"),central);
@@ -1043,61 +1277,81 @@ $("form").addEventListener("submit",async(ev)=>{
     const pmOff = fd.pmIdx!=null ? fd.pmIdx : null;
     const harvOffF = (fd.pmIdx!=null && fd.harvestIdx!=null) ? fd.harvestIdx : null;
     const markers=[
-      {doy:doyAt(0),              color:css('--soil'),  label:"siembra"},
-      emergOff!=null  ? {doy:doyAt(emergOff),  color:css('--soil'),  label:"emerg.", dash:"3 3"} : null,
-      {doy:doyAt(central.floD),   color:css('--maize'), label:"flor."},
-      pmOff!=null     ? {doy:doyAt(pmOff),     color:css('--crop'),  label:"MF"} : null,
-      harvOffF!=null  ? {doy:doyAt(harvOffF),  color:css('--crop'),  label:"cosecha", dash:"3 3"} : null,
+      {doy:doyAt(0),              color:css('--soil'),  label:tt("mark.sow")},
+      emergOff!=null  ? {doy:doyAt(emergOff),  color:css('--soil'),  label:tt("mark.emerg"), dash:"3 3"} : null,
+      {doy:doyAt(central.floD),   color:css('--maize'), label:tt("mark.flo")},
+      pmOff!=null     ? {doy:doyAt(pmOff),     color:css('--crop'),  label:tt("mark.mf")} : null,
+      harvOffF!=null  ? {doy:doyAt(harvOffF),  color:css('--crop'),  label:tt("mark.harv"), dash:"3 3"} : null,
     ].filter(Boolean);
     chartFrostDoy($("chart_frost"), fp, markers);
 
     // KPIs puntuales: prob en emergencia y en MF (o fin de llenado)
-    const pct=v=>v==null?"s/d":(Math.round(v*100)+"%");
+    const pct=v=>v==null?tt("u.na"):(Math.round(v*100)+"%");
     const pEmerg = emergOff!=null ? probAtDoy(fp, doyAt(emergOff)) : null;
     const pMF    = pmOff!=null    ? probAtDoy(fp, doyAt(pmOff))    : null;
-    $("k_fr_emerg").innerHTML = pEmerg ? (pct(pEmerg.p3)+' <small>≤3°C</small>') : "s/d";
-    $("k_fr_emerg_r").textContent = pEmerg ? `${pct(pEmerg.p0)} con ≤0 °C · ${fechaStr(dAt(emergOff))}` : "";
-    $("k_fr_mf").innerHTML    = pMF    ? (pct(pMF.p3)+' <small>≤3°C</small>')    : "s/d";
-    $("k_fr_mf_r").textContent    = pMF    ? `${pct(pMF.p0)} con ≤0 °C · ${fechaStr(dAt(pmOff))}` : "fin de llenado fuera del horizonte";
+    $("k_fr_emerg").innerHTML = pEmerg ? (pct(pEmerg.p3)+' <small>≤3°C</small>') : tt("u.na");
+    $("k_fr_emerg_r").textContent = pEmerg ? tt("fr.r0",{p:pct(pEmerg.p0),date:fechaStr(dAt(emergOff))}) : "";
+    $("k_fr_mf").innerHTML    = pMF    ? (pct(pMF.p3)+' <small>≤3°C</small>')    : tt("u.na");
+    $("k_fr_mf_r").textContent    = pMF    ? tt("fr.r0",{p:pct(pMF.p0),date:fechaStr(dAt(pmOff))}) : tt("fr.no_mf");
 
     // Riesgos acumulados (probabilidad empírica año-por-año de ≥1 helada en la ventana)
     const rEarly = windowFrostRisk(obs, startRef, 0, Math.min(45, central.floD));                   // siembra → ~V6
     const rLate  = windowFrostRisk(obs, startRef, central.floD, (harvOffF!=null?harvOffF:central.floD+70)); // flor → cosecha
     $("k_fr_late").innerHTML   = pct(rEarly.p3)+' <small>≤3°C</small>';
-    $("k_fr_late_r").textContent = `${pct(rEarly.p0)} con ≤0 °C · n=${rEarly.n} años`;
+    $("k_fr_late_r").textContent = tt("fr.r0n",{p:pct(rEarly.p0),n:rEarly.n});
     $("k_fr_early").innerHTML  = pct(rLate.p3)+' <small>≤3°C</small>';
-    $("k_fr_early_r").textContent  = `${pct(rLate.p0)} con ≤0 °C · n=${rLate.n} años`;
-    const hvStr = harvOffF!=null ? fechaStr(dAt(harvOffF)) : "s/d";
-    $("frost_note").innerHTML = `Curva: proporción de años con tmín ≤ umbral para cada día del año (media móvil 15 d). La tmín de NASA POWER es de celda regional (~0,5°) y suele ser <b>más suave que en bajos o vías de aire frío</b>: la probabilidad real puede ser mayor. Hitos de esta campaña: siembra ${fechaStr(startRef)}${emergOff!=null?' · emerg. '+fechaStr(dAt(emergOff)):''} · flor. ${fechaStr(floDate)}${pmOff!=null?' · MF '+fechaStr(dAt(pmOff)):''}${harvOffF!=null?' · cosecha '+hvStr:''}.`;
+    $("k_fr_early_r").textContent  = tt("fr.r0n",{p:pct(rLate.p0),n:rLate.n});
+    $("frost_note").innerHTML = tt("frost.note",{
+      sow: fechaStr(startRef),
+      flo: fechaStr(floDate),
+      emerg: emergOff!=null ? tt("frost.note.emerg",{d:fechaStr(dAt(emergOff))}) : "",
+      mf:    pmOff!=null    ? tt("frost.note.mf",   {d:fechaStr(dAt(pmOff))})    : "",
+      harv:  harvOffF!=null ? tt("frost.note.harv", {d:fechaStr(dAt(harvOffF))}) : "",
+    });
 
     // Etiquetas según método
     if(method==="cfs"){
-      $("dist_h3").textContent="Dispersión del ensamble";
-      $("dist_cap").textContent="Fecha de floración simulada con cada miembro del ensamble CFSv2. Cada punto es un miembro.";
+      $("dist_h3").textContent=tt("chart.dist.h3.cfs");
+      $("dist_cap").textContent=tt("chart.dist.cap.cfs");
     } else {
-      $("dist_h3").textContent=`Años análogos — ${PHN[phase]}`;
-      $("dist_cap").textContent=`Fecha de floración simulada con cada año ${PHN[phase]} del período. Cada punto es un año análogo.`;
+      $("dist_h3").textContent=tt("chart.dist.h3.enso",{phase:PHN(phase)});
+      $("dist_cap").textContent=tt("chart.dist.cap.enso",{phase:PHN(phase)});
     }
 
     const c=CACHE.meta.coords;
     const lastObsStr=String(lastObs).replace(/(\d{4})(\d{2})(\d{2})/,"$3/$2/$1");
-    let src1=`Observado + climatología: NASA POWER (AG), celda ${(+c[1]).toFixed(3)}, ${(+c[0]).toFixed(3)}, hasta ${lastObsStr}.`;
-    if(method==="cfs") src1+=` Futuro: Open-Meteo CFSv2 (${SEASONAL.period[0]}→${SEASONAL.period[1]}, ${SEASONAL.members.length} miembros; radiación de la climatología).`;
-    else src1+=` Futuro: promedio de años ${PHN[phase]} (ONI NDJ): ${analogYears.join(", ")}.`;
-    src1+=` Observado cubre ${covPct}% del ciclo.`;
-    if(warm!==0) src1+=` Escenario ${warm>0?"+":""}${warm} °C.`;
+    let src1=tt("src.obs",{lat:(+c[1]).toFixed(3),lon:(+c[0]).toFixed(3),date:lastObsStr});
+    if(method==="cfs") src1+=tt("src.cfs",{a:SEASONAL.period[0],b:SEASONAL.period[1],n:SEASONAL.members.length});
+    else src1+=tt("src.enso",{phase:PHN(phase),years:analogYears.join(", ")});
+    src1+=tt("src.cov",{pct:covPct});
+    if(warm!==0) src1+=tt("src.warm",{sign:warm>0?"+":"",v:warm});
     $("srcline").textContent=src1;
 
     $("out").hidden=false;
     const sowStr=`${sd}/${sm}/${sy}`;
-    const anomStr=anom!=null?` La ventana se estima <b>${anom>0?"+":""}${anom.toFixed(1)} °C</b> vs la climatología.`:"";
-    const methodStr=method==="cfs"?"pronóstico CFSv2":`análogo ${PHN[phase]}`;
-    const covHint = covPct===0 ? ` <b>La siembra es a futuro</b>, así que todo el ciclo es estimado; elegí una fecha de siembra ya transcurrida para usar el dato observado hasta hoy y estimar solo el resto.` : "";
-    setStatus(`Campaña ${sowStr} en <b>${$("loc").value||"el sitio"}</b> (${methodStr}, observado ${covPct}% del ciclo): <b>${central.TLNO.toFixed(1)} hojas</b> y floración el <b>${fechaStr(floDate)}</b> (${central.floD} días).`+anomStr+covHint);
+    const anomStr=anom!=null?tt("summary.anom",{sign:anom>0?"+":"",anom:anom.toFixed(1)}):"";
+    const methodStr=method==="cfs"?tt("method.cfs"):tt("method.enso",{phase:PHN(phase)});
+    const covHint = covPct===0 ? tt("summary.covhint") : "";
+    setStatus(tt("summary",{sow:sowStr,site:$("loc").value||tt("site.fallback"),method:methodStr,cov:covPct,tlno:central.TLNO.toFixed(1),flo:fechaStr(floDate),days:central.floD})+anomStr+covHint);
   }catch(err){
-    setStatus("No se pudo calcular: "+err.message,true);
+    setStatus(tt("err.calc",{msg:err.message}),true);
   }finally{
-    go.disabled=false;go.textContent="Calcular";
+    go.disabled=false;go.textContent=tt("form.calc");
   }
 });
+
+/* --- hook de idioma --- */
+let LAST_CALC_READY=false;
+function switchLang(l){
+  LANG=l; try{localStorage.setItem('mfLang',l);}catch(_){}
+  applyI18n();
+  // hint del modo (es dinámico)
+  const m=$("mode").value;
+  $("modehint").textContent = tt(m==="enso" ? "form.mode.hint.enso" : "form.mode.hint.cfs");
+  // si hay resultados en pantalla, re-correr el cálculo para actualizar todos los textos dinámicos y gráficos
+  if(!$("out").hidden){ $("form").dispatchEvent(new Event("submit",{cancelable:true})); }
+}
+$("lang_es").addEventListener("click",()=>switchLang("es"));
+$("lang_en").addEventListener("click",()=>switchLang("en"));
+applyI18n();
 </script>
