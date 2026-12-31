@@ -79,6 +79,7 @@
   .kpi.crop{border-left:4px solid var(--crop)}
   .kpi.soil{border-left:4px solid var(--soil)}
   .kpi.cool{border-left:4px solid var(--cool)}
+  .kpi.danger{border-left:4px solid var(--danger)}
   .chart{padding:16px 16px 10px}
   .chart h3{font-family:var(--slab);font-size:1rem;margin:0 0 2px;font-weight:600}
   .chart .cap{color:var(--muted);font-size:.82rem;margin:0 0 10px}
@@ -266,6 +267,24 @@
           </div>
         </div>
 
+        <div class="card chart" style="margin-bottom:20px">
+          <h3>Probabilidad de heladas</h3>
+          <p class="cap">Frecuencia histórica de heladas (NASA POWER, tmín abrigo) en dos ventanas críticas de la campaña: desde la siembra hasta ~V6 (heladas tardías, cultivo joven) y desde floración hasta cosecha (heladas tempranas, llenado y secado). Umbrales: <b>≤3 °C</b> (helada meteorológica) y <b>≤0 °C</b> (helada agronómica fuerte).</p>
+          <div class="kpis" style="margin-bottom:14px">
+            <div class="kpi cool"><div class="lab">Helada tardía (post‑siembra)</div><div class="big" id="k_fr_late">–</div><div class="rng" id="k_fr_late_r"></div></div>
+            <div class="kpi danger"><div class="lab">Helada temprana (pre‑cosecha)</div><div class="big" id="k_fr_early">–</div><div class="rng" id="k_fr_early_r"></div></div>
+            <div class="kpi soil"><div class="lab">Última helada primaveral (mediana)</div><div class="big" id="k_fr_lastspring">–</div><div class="rng" id="k_fr_lastspring_r"></div></div>
+            <div class="kpi maize"><div class="lab">Primera helada otoñal (mediana)</div><div class="big" id="k_fr_firstfall">–</div><div class="rng" id="k_fr_firstfall_r"></div></div>
+          </div>
+          <div id="chart_frost"></div>
+          <div class="legend">
+            <span><span class="swatch" style="background:var(--cool)"></span>tmín ≤ 3 °C</span>
+            <span><span class="swatch" style="background:var(--danger)"></span>tmín ≤ 0 °C</span>
+            <span><span class="swatch" style="background:var(--crop);opacity:.35"></span>Ciclo del cultivo (siembra→cosecha)</span>
+          </div>
+          <p class="cap" id="frost_note" style="margin-top:10px"></p>
+        </div>
+
         <div class="card panel assume">
           <h2 style="font-size:1rem">Supuestos y alcance</h2>
           <ul>
@@ -279,6 +298,7 @@
             <li><b>Secado post-madurez:</b> modelo de <b>Chazarreta et al. (2023)</b>: la humedad del grano decae hacia la humedad de equilibrio Me (Henderson) con el coeficiente kpre (función de radiación y VPD del llenado); la cosecha es a la humedad objetivo. No considera rasgos del híbrido (pericarpio, chalas, etc.). El k se <b>acota al rango calibrado</b> por el paper (0,013–0,067) para no extrapolar.</li>
             <li><b>El secado puede dar más rápido que en el campo:</b> la humedad relativa de NASA POWER es de la celda regional (~0,5°) y suele ser <b>más seca que un lote de maíz regado</b>, lo que sube el VPD y acelera el secado respecto a lo observado a campo. Conviene <b>calibrar k</b> con tu experiencia local (o usar el k constante).</li>
             <li><b>No</b> incluye estrés hídrico ni de nitrógeno, que en condiciones reales pueden adelantar o atrasar el desarrollo.</li>
+            <li><b>Heladas:</b> frecuencia empírica sobre todos los años descargados de NASA POWER (tmín abrigo a 2 m). Se evalúan dos ventanas respecto al calendario de la campaña en curso: <b>siembra → siembra +45 d</b> (helada tardía, cultivo joven) y <b>floración → cosecha</b> (helada temprana, llenado y secado). Umbrales: ≤3 °C (meteorológica; el follaje suele estar 2–3 °C más frío que el abrigo) y ≤0 °C (ya con daño agronómico claro). La <b>tmín de NASA POWER es de celda regional</b> (~0,5°) y suaviza mínimos locales: en bajos y vías de aire frío la probabilidad real puede ser mayor.</li>
           </ul>
           <p class="srcline" id="srcline"></p>
         </div>
@@ -706,6 +726,138 @@ function chartDrydown(host, tr, target){
   host.appendChild(svg);
 }
 
+/* ===================== HELADAS ===================== */
+// Analiza la serie observada año por año para estimar probabilidad de heladas en ventanas críticas del cultivo
+// y fechas típicas de última helada primaveral / primera helada otoñal. Umbrales: 0 °C y 3 °C sobre tmin.
+// obs: {YYYYMMDD -> {tmin,...}}. sowDate: Date. floOffset, harvOffset: días desde la siembra.
+function frostAnalysis(obs, sowDate, floOffset, harvOffset){
+  const THR=[3,0];
+  // años cuya ventana de siembra existe en el dataset
+  const yrs=new Set(); for(const k in obs) yrs.add(+k.slice(0,4));
+  const yearList=[...yrs].sort((a,b)=>a-b);
+  const sowM=sowDate.getUTCMonth(), sowD=sowDate.getUTCDate();
+  const earlyWin=45;                                   // post-siembra: hasta ~V6
+  const lateFrom=Math.max(0,floOffset|0);              // pre-cosecha: floración → cosecha
+  const lateTo=Math.max(lateFrom+30, (harvOffset!=null?harvOffset:(floOffset+70))|0);
+  const searchBack=140, searchFwd=140;                 // ventanas de búsqueda de heladas "calendario"
+
+  const byYear=[];                                     // {year, early:{t0,t3}, late:{t0,t3}, lastSpring:{t0,t3}, firstFall:{t0,t3}}  (offsets en días relativos a la siembra del AÑO Y)
+  for(const y of yearList){
+    const sow=new Date(Date.UTC(y,sowM,sowD));
+    const get=i=>{const d=new Date(sow.getTime()+i*864e5); const k=fmt(d); return obs[k]?{d,t:obs[k].tmin,i}:null;};
+    // helada en ventana post-siembra
+    const early={t0:false,t3:false};
+    for(let i=0;i<earlyWin;i++){const o=get(i); if(!o)continue;
+      if(o.t<=0)early.t0=true; if(o.t<=3)early.t3=true;}
+    // helada en ventana floración → cosecha
+    const late={t0:false,t3:false};
+    for(let i=lateFrom;i<=lateTo;i++){const o=get(i); if(!o)continue;
+      if(o.t<=0)late.t0=true; if(o.t<=3)late.t3=true;}
+    // última helada primaveral: antes de la siembra; offset relativo a la siembra del año Y
+    const lastSpring={t0:null,t3:null};
+    for(let i=-searchBack;i<=0;i++){const o=get(i); if(!o)continue;
+      if(o.t<=3) lastSpring.t3=i;
+      if(o.t<=0) lastSpring.t0=i;}
+    // primera helada otoñal: desde floración en adelante; offset relativo a la siembra del año Y
+    const firstFall={t0:null,t3:null};
+    for(let i=lateFrom;i<=lateFrom+searchFwd;i++){const o=get(i); if(!o)continue;
+      if(firstFall.t3===null && o.t<=3) firstFall.t3=i;
+      if(firstFall.t0===null && o.t<=0) firstFall.t0=i;
+      if(firstFall.t0!=null&&firstFall.t3!=null) break;}
+    byYear.push({year:y,early,late,lastSpring,firstFall});
+  }
+
+  // cuenta de probabilidades (solo años con datos suficientes)
+  const N=byYear.length;
+  const pct=(getter)=>{let n=0,k=0; for(const r of byYear){const v=getter(r); if(v!=null){n++; if(v)k++;}} return n?{p:k/n,n}:{p:null,n:0};};
+  const probs={
+    earlyT3: pct(r=>r.early.t3), earlyT0: pct(r=>r.early.t0),
+    lateT3:  pct(r=>r.late.t3),  lateT0:  pct(r=>r.late.t0),
+  };
+  // fechas medianas: cada byYear.(lastSpring|firstFall).t* ya viene como offset en días relativos a la siembra del año Y
+  const medOffset=(getter)=>{
+    const diffs=byYear.map(r=>{const v=getter(r); return v==null?null:v;}).filter(v=>v!=null).sort((a,b)=>a-b);
+    if(!diffs.length) return null;
+    const m=diffs.length%2?diffs[(diffs.length-1)/2]:(diffs[diffs.length/2-1]+diffs[diffs.length/2])/2;
+    return {med:m,min:diffs[0],max:diffs[diffs.length-1],n:diffs.length};
+  };
+  const meds={
+    lastSpringT3:medOffset(r=>r.lastSpring.t3), lastSpringT0:medOffset(r=>r.lastSpring.t0),
+    firstFallT3: medOffset(r=>r.firstFall.t3),  firstFallT0: medOffset(r=>r.firstFall.t0),
+  };
+  return {N, byYear, probs, meds, earlyWin, lateFrom, lateTo};
+}
+
+// Gráfico: puntos por año de última helada primaveral y primera helada otoñal, con el ciclo del cultivo sombreado.
+function chartFrost(host, fr, sowDate, floOffset, harvOffset){
+  host.innerHTML="";
+  if(!fr||!fr.N){host.innerHTML='<p class="cap">Sin datos históricos suficientes para heladas.</p>';return;}
+  const W=700,H=220,m={l:60,r:16,t:14,b:38};
+  const svg=el("svg",{viewBox:`0 0 ${W} ${H}`});
+  // rango X en días relativos a siembra (los offsets ya vienen relativos a la siembra de cada año)
+  const offs=[];
+  fr.byYear.forEach(r=>{[r.lastSpring.t0,r.lastSpring.t3,r.firstFall.t0,r.firstFall.t3].forEach(v=>{
+    if(v!=null) offs.push(v);});});
+  if(!offs.length){host.innerHTML='<p class="cap">Sin heladas detectadas en las ventanas analizadas.</p>';return;}
+  const hv=(harvOffset!=null?harvOffset:(floOffset+70));
+  let xmin=Math.min(...offs,-30), xmax=Math.max(...offs,hv+10);
+  const X=v=>m.l+((v-xmin)/(xmax-xmin))*(W-m.l-m.r);
+  // dos filas Y: 3°C arriba, 0°C abajo
+  const rows=[{key:"t3",label:"≤ 3 °C",color:css('--cool'),y:m.t+42},{key:"t0",label:"≤ 0 °C",color:css('--danger'),y:m.t+112}];
+  // banda del ciclo (siembra→cosecha)
+  svg.appendChild(el("rect",{x:X(0),y:m.t,width:Math.max(1,X(hv)-X(0)),height:H-m.t-m.b,fill:css('--crop'),opacity:.1,rx:4}));
+  // eje X
+  svg.appendChild(el("line",{x1:m.l,y1:H-m.b,x2:W-m.r,y2:H-m.b,stroke:css('--line')}));
+  // ticks por fecha absoluta (cada ~30 d)
+  const step=Math.max(15,Math.round((xmax-xmin)/8/15)*15);
+  for(let v=Math.ceil(xmin/step)*step; v<=xmax; v+=step){
+    const x=X(v); const d=new Date(sowDate.getTime()+v*864e5);
+    svg.appendChild(el("line",{x1:x,y1:m.t,x2:x,y2:H-m.b,stroke:css('--line'),"stroke-dasharray":"2 4",opacity:.5}));
+    const t=el("text",{x:x,y:H-m.b+15,"text-anchor":"middle","font-size":10.5,fill:css('--muted')});
+    t.textContent=d.getUTCDate()+" "+MESES[d.getUTCMonth()]; svg.appendChild(t);
+    const t2=el("text",{x:x,y:H-m.b+27,"text-anchor":"middle","font-size":9.5,fill:css('--muted'),opacity:.7});
+    t2.textContent=(v>=0?"+":"")+v+" d"; svg.appendChild(t2);}
+  // marcas siembra/floración/cosecha
+  function vmark(off,color,label){
+    const x=X(off);
+    svg.appendChild(el("line",{x1:x,y1:m.t,x2:x,y2:H-m.b,stroke:color,"stroke-width":1.5,opacity:.85}));
+    const t=el("text",{x:x+3,y:m.t+10,"font-size":10.5,fill:color,"font-weight":600}); t.textContent=label; svg.appendChild(t);
+  }
+  vmark(0,css('--soil'),"siembra");
+  vmark(floOffset,css('--maize'),"flor.");
+  vmark(hv,css('--crop'),"cosecha");
+  // filas: puntos por año + mediana
+  rows.forEach(row=>{
+    // etiqueta de fila
+    const lab=el("text",{x:m.l-8,y:row.y+4,"text-anchor":"end","font-size":11,fill:row.color,"font-weight":600});
+    lab.textContent=row.label; svg.appendChild(lab);
+    // puntos: última primaveral (izq) y primera otoñal (der)
+    const vals=[];
+    fr.byYear.forEach((r,i)=>{
+      const ls=r.lastSpring[row.key], ff=r.firstFall[row.key];
+      [ls,ff].forEach(v=>{if(v==null)return;
+        const jit=((i%7)-3)*2.2;
+        svg.appendChild(el("circle",{cx:X(v),cy:row.y+jit,r:3.2,fill:row.color,opacity:.6,stroke:css('--panel'),"stroke-width":.8}));
+        vals.push(v);});
+    });
+    // medianas: última primaveral (promedia offsets<=0) y primera otoñal (offsets>floOffset-1)
+    const lsArr=vals.filter(v=>v<=floOffset/2).sort((a,b)=>a-b);
+    const ffArr=vals.filter(v=>v>floOffset/2).sort((a,b)=>a-b);
+    function medLine(arr,tag){
+      if(!arr.length) return;
+      const m=arr.length%2?arr[(arr.length-1)/2]:(arr[arr.length/2-1]+arr[arr.length/2])/2;
+      const x=X(m);
+      svg.appendChild(el("line",{x1:x,y1:row.y-16,x2:x,y2:row.y+16,stroke:row.color,"stroke-width":2}));
+      const tt=el("text",{x:x,y:row.y-20,"text-anchor":"middle","font-size":10,fill:row.color,"font-weight":700});
+      const d=new Date(sowDate.getTime()+m*864e5);
+      tt.textContent=tag+" "+d.getUTCDate()+" "+MESES[d.getUTCMonth()]; svg.appendChild(tt);
+    }
+    medLine(lsArr,"mediana");
+    medLine(ffArr,"mediana");
+  });
+  host.appendChild(svg);
+}
+
 /* ===================== ORQUESTACIÓN ===================== */
 let CACHE=null; // {lat,lon,nYears,obs,clim}
 let SEASONAL=null; // {lat,lon,mean,members,start,end,period}
@@ -885,6 +1037,23 @@ $("form").addEventListener("submit",async(ev)=>{
     chartDist($("chart_dist"),band);
     let aD=doyOf(startRef), bD=doyOf(floDate); if(bD<aD) bD+=365; bD=Math.min(bD,365);
     chartClim($("chart_clim"),clim,lat,{a:aD,b:bD},overlay);
+
+    // Análisis de heladas
+    const harvOffF = (fd.pmIdx!=null && fd.harvestIdx!=null) ? fd.harvestIdx : (central.floD + 70);
+    const fr = frostAnalysis(obs, startRef, central.floD, harvOffF);
+    chartFrost($("chart_frost"), fr, startRef, central.floD, harvOffF);
+    const pctStr=o=>o.p==null?"s/d":(Math.round(o.p*100)+"%");
+    const dateStr=o=>{if(!o)return "s/d"; const d=new Date(startRef.getTime()+o.med*864e5); return fechaStr(d);};
+    $("k_fr_late").innerHTML = pctStr(fr.probs.earlyT3)+' <small>≤3°C</small>';
+    $("k_fr_late_r").textContent = `${pctStr(fr.probs.earlyT0)} años con ≤0 °C · siembra +${fr.earlyWin} d (n=${fr.probs.earlyT3.n})`;
+    $("k_fr_early").innerHTML = pctStr(fr.probs.lateT3)+' <small>≤3°C</small>';
+    $("k_fr_early_r").textContent = `${pctStr(fr.probs.lateT0)} años con ≤0 °C · flor.→cosecha (n=${fr.probs.lateT3.n})`;
+    $("k_fr_lastspring").textContent = dateStr(fr.meds.lastSpringT3);
+    $("k_fr_lastspring_r").textContent = fr.meds.lastSpringT0 ? `≤0 °C: ${dateStr(fr.meds.lastSpringT0)} (n=${fr.meds.lastSpringT0.n})` : "sin casos ≤0 °C";
+    $("k_fr_firstfall").textContent = dateStr(fr.meds.firstFallT3);
+    $("k_fr_firstfall_r").textContent = fr.meds.firstFallT0 ? `≤0 °C: ${dateStr(fr.meds.firstFallT0)} (n=${fr.meds.firstFallT0.n})` : "sin casos ≤0 °C";
+    const hvDateStr = (fd.pmIdx!=null && fd.harvestIdx!=null) ? fechaStr(serC[fd.harvestIdx].date) : fechaStr(new Date(startRef.getTime()+harvOffF*864e5));
+    $("frost_note").innerHTML = `Base: NASA POWER (tmín a 2 m, celda ~0,5°), ${fr.N} años. Ventana post‑siembra = siembra a siembra +${fr.earlyWin} d; ventana pre‑cosecha = floración (${fechaStr(floDate)}) → cosecha (${hvDateStr}). La tmín de abrigo es ~2–3 °C mayor que la tmín a nivel de hoja: por eso ≤3 °C aproxima "helada meteorológica" y ≤0 °C ya es "helada fuerte" para el cultivo.`;
 
     // Etiquetas según método
     if(method==="cfs"){
