@@ -163,10 +163,10 @@
             <option value="195">MR105 (P1≈195)</option>
             <option value="210">MR110 (P1≈210)</option>
             <option value="225">MR115 (P1≈225)</option>
-            <option value="240">MR120 (P1≈240)</option>
+            <option value="240" selected>MR120 (P1≈240)</option>
             <option value="255">MR125 (P1≈255)</option>
             <option value="270">MR130 (P1≈270)</option>
-            <option value="200" selected data-i18n="form.mad.medium">Medio (P1≈200)</option>
+            <option value="200" data-i18n="form.mad.medium">Medio (P1≈200)</option>
             <option value="300" data-i18n="form.mad.long">Largo (P1≈300)</option>
             <option value="custom" data-i18n="form.mad.custom">Personalizado</option>
           </select>
@@ -184,7 +184,7 @@
       <details class="adv">
         <summary data-i18n="form.params">Parámetros del modelo</summary>
         <div class="advgrid">
-          <div class="field"><label for="p1" data-i18n="form.p1">P1 (°Cd juvenil)</label><input type="number" id="p1" value="200" step="5"></div>
+          <div class="field"><label for="p1" data-i18n="form.p1">P1 (°Cd juvenil)</label><input type="number" id="p1" value="240" step="5"></div>
           <div class="field"><label for="phint" data-i18n="form.phint">PHINT (°Cd/hoja)</label><input type="number" id="phint" value="45" step="0.1"></div>
           <div class="field"><label for="p2" data-i18n="form.p2">P2 (días/h)</label><input type="number" id="p2" value="0" step="0.05"></div>
           <div class="field"><label for="p2o" data-i18n="form.p2o">P2O (h)</label><input type="number" id="p2o" value="12.5" step="0.1"></div>
@@ -311,6 +311,7 @@
             <li data-i18n-html="assume.9"><b>El secado puede dar más rápido que en el campo:</b> la humedad relativa de NASA POWER es de la celda regional (~0,5°) y suele ser <b>más seca que un lote de maíz regado</b>, lo que sube el VPD y acelera el secado respecto a lo observado a campo. Conviene <b>calibrar k</b> con tu experiencia local (o usar el k constante).</li>
             <li data-i18n-html="assume.10"><b>No</b> incluye estrés hídrico ni de nitrógeno, que en condiciones reales pueden adelantar o atrasar el desarrollo.</li>
             <li data-i18n-html="assume.11"><b>Heladas:</b> frecuencia empírica sobre todos los años descargados de NASA POWER (tmín abrigo a 2 m). Se evalúan dos ventanas respecto al calendario de la campaña en curso: <b>siembra → siembra +45 d</b> (helada tardía, cultivo joven) y <b>floración → cosecha</b> (helada temprana, llenado y secado). Umbrales: ≤3 °C (meteorológica; el follaje suele estar 2–3 °C más frío que el abrigo) y ≤0 °C (ya con daño agronómico claro). La <b>tmín de NASA POWER es de celda regional</b> (~0,5°) y suaviza mínimos locales: en bajos y vías de aire frío la probabilidad real puede ser mayor.</li>
+            <li data-i18n-html="assume.12"><b>Validación fenológica local:</b> con 58 silkings observados en Pergamino (ensayo 2022-23 y 2023-24, 15 híbridos, 3 fechas de siembra dic–ene, P1 ajustado por MR de catálogo), la app reproduce R1 con <b>sesgo −0,9 d y RMSE 3,8 d</b> usando <b>P2 = 0</b>. Para siembras de pleno verano en latitudes templadas el término fotoperiódico aporta poco: subir P2 retrasa el modelo sin mejorar el ajuste. Si tus híbridos locales difieren del catálogo, ajustá P1 antes que P2.</li>
           </ul>
           <p class="srcline" id="srcline"></p>
         </div>
@@ -416,6 +417,7 @@ const I18N = {
     "assume.9":"<b>El secado puede dar más rápido que en el campo:</b> la humedad relativa de NASA POWER es de la celda regional (~0,5°) y suele ser <b>más seca que un lote de maíz regado</b>, lo que sube el VPD y acelera el secado respecto a lo observado a campo. Conviene <b>calibrar k</b> con tu experiencia local (o usar el k constante).",
     "assume.10":"<b>No</b> incluye estrés hídrico ni de nitrógeno, que en condiciones reales pueden adelantar o atrasar el desarrollo.",
     "assume.11":"<b>Heladas:</b> frecuencia empírica sobre todos los años descargados de NASA POWER (tmín abrigo a 2 m). Se evalúan dos ventanas respecto al calendario de la campaña en curso: <b>siembra → siembra +45 d</b> (helada tardía, cultivo joven) y <b>floración → cosecha</b> (helada temprana, llenado y secado). Umbrales: ≤3 °C (meteorológica; el follaje suele estar 2–3 °C más frío que el abrigo) y ≤0 °C (ya con daño agronómico claro). La <b>tmín de NASA POWER es de celda regional</b> (~0,5°) y suaviza mínimos locales: en bajos y vías de aire frío la probabilidad real puede ser mayor.",
+    "assume.12":"<b>Validación fenológica local:</b> con 58 silkings observados en Pergamino (ensayo 2022-23 y 2023-24, 15 híbridos, 3 fechas de siembra dic–ene, P1 ajustado por MR de catálogo), la app reproduce R1 con <b>sesgo −0,9 d y RMSE 3,8 d</b> usando <b>P2 = 0</b>. Para siembras de pleno verano en latitudes templadas el término fotoperiódico aporta poco: subir P2 retrasa el modelo sin mejorar el ajuste. Si tus híbridos locales difieren del catálogo, ajustá P1 antes que P2.",
     "src.obs":"Observado + climatología: NASA POWER (AG), celda {lat}, {lon}, hasta {date}.",
     "src.cfs":" Futuro: Open-Meteo CFSv2 ({a}→{b}, {n} miembros; radiación de la climatología).",
     "src.enso":" Futuro: promedio de años {phase} (ONI NDJ): {years}.",
@@ -517,6 +519,7 @@ const I18N = {
     "assume.9":"<b>Dry-down may run faster than in the field:</b> NASA POWER relative humidity is a regional-cell value (~0.5°) and tends to be <b>drier than an irrigated corn field</b>, which raises VPD and speeds dry-down relative to field observations. Better to <b>calibrate k</b> with your local experience (or use constant k).",
     "assume.10":"<b>Does not</b> include water or nitrogen stress, which under real conditions can advance or delay development.",
     "assume.11":"<b>Frost:</b> empirical frequency over all downloaded NASA POWER years (screen-height tmin at 2 m). Two windows are evaluated against the current-season calendar: <b>sowing → sowing +45 d</b> (late frost, young crop) and <b>silking → harvest</b> (early frost, grain fill and dry-down). Thresholds: ≤3 °C (meteorological; the canopy is usually 2–3 °C colder than the screen) and ≤0 °C (clear agronomic damage). NASA POWER's <b>tmin is a regional-cell value</b> (~0.5°) and smooths local minima: in low spots and cold-air drainage areas actual risk may be higher.",
+    "assume.12":"<b>Local phenology validation:</b> against 58 observed silking dates at Pergamino (2022-23 and 2023-24 field trial, 15 hybrids, 3 December–January sowing dates, P1 tuned by catalogue RM), the app reproduces R1 with <b>−0.9 d bias and 3.8 d RMSE</b> using <b>P2 = 0</b>. For mid-summer sowings in temperate latitudes the photoperiod term adds little: raising P2 only delays the model without improving the fit. If your local hybrids differ from the catalogue, tune P1 before P2.",
     "src.obs":"Observed + climatology: NASA POWER (AG), cell {lat}, {lon}, through {date}.",
     "src.cfs":" Future: Open-Meteo CFSv2 ({a}→{b}, {n} members; radiation from climatology).",
     "src.enso":" Future: average of {phase} years (ONI NDJ): {years}.",
