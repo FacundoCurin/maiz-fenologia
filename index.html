@@ -1,4 +1,19 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#c9880f" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#3a2e16" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Maíz">
+<meta name="description" content="Simulador CERES-Maize con NASA POWER: fenología, llenado, secado post-MF y riesgo de heladas.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>Hojas y Floración en Maíz</title>
 <style>
   /* Layout: una columna de control a la izquierda (panel), resultados y gráficos a la derecha; apilado en móvil. Identidad agronómica: maíz (ámbar), cultivo (verde), suelo (tostado). */
@@ -101,7 +116,39 @@
     border-top-color:var(--maize);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:7px}
   @keyframes sp{to{transform:rotate(360deg)}}
   @media (prefers-reduced-motion:reduce){.spin{animation:none}}
+
+  /* ======== Ajustes mobile (≤ 560px) ======== */
+  @media (max-width:560px){
+    .wrap{padding:16px 14px}
+    h1{font-size:1.35rem}
+    .sub{font-size:.95rem}
+    .grid{margin-top:14px;gap:14px}
+    .card{padding:14px}
+    .row2, .advgrid{grid-template-columns:1fr;gap:8px}
+    label{font-size:.88rem}
+    input[type=number], input[type=text], input[type=date], select, textarea, button{
+      font-size:16px;  /* evita que iOS haga zoom al enfocar */
+      min-height:44px; /* tap target razonable */
+      padding:10px 12px;
+      box-sizing:border-box;
+    }
+    input[type=range]{min-height:36px}
+    button.go{width:100%; padding:14px 16px; font-size:1rem}
+    .langsw button{min-height:36px; padding:6px 12px; font-size:.82rem}
+    .kpis{gap:10px}
+    .kpis .kpi{padding:10px 12px}
+    .kpi .v{font-size:1.15rem}
+    .legend{flex-wrap:wrap; gap:8px 14px}
+    details.adv summary{padding:10px 4px}
+    svg{width:100%; height:auto}
+    .chart{overflow-x:auto}
+    .cap, .hint{font-size:.85rem}
+  }
+  /* En cualquier ancho, los SVG deben adaptarse al contenedor */
+  .chart svg{max-width:100%; height:auto}
 </style>
+</head>
+<body>
 
 <div class="wrap">
   <header class="top">
@@ -1373,4 +1420,13 @@ function switchLang(l){
 $("lang_es").addEventListener("click",()=>switchLang("es"));
 $("lang_en").addEventListener("click",()=>switchLang("en"));
 applyI18n();
+
+/* PWA: registro del service worker (no falla en navegadores sin SW) */
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(() => { /* silencioso */ });
+  });
+}
 </script>
+</body>
+</html>
